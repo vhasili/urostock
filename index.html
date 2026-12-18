@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UroStock · Material de quirófano</title>
+<meta name="claude:search" content="Aplicación móvil de inventario del material de urología del bloque quirúrgico: stock en semáforo rojo, ámbar y verde, registro de consumo por procedimiento, pedidos, cajas de instrumental, equipos, caducidades, incidencias e informes. Pensada para supervisión y enfermería, similar a un control de stock o gestor de almacén hospitalario. Incluye importación desde Excel.">
+<meta name="theme-color" content="#0b4f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UroStock">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f3,#0a1215);--card:light-dark(#ffffff,#13201f);--ink:light-dark(#0f1f22,#e4eef0);--mut:light-dark(#5a6b70,#90a4a9);--line:light-dark(#dbe3e5,#23363a);--brand:#0b4f5c;--brand2:#0e6878;--soft:light-dark(#e3f1f2,#15343a);--r:#e5484d;--a:#ef9d12;--g:#25a05a;--b:#3b82f6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid #19b3c2;outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px}
+body.lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--brand);color:#fff;padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex:1}
+.logo svg{flex:none}
+.logo b{font:800 20px/1 "Inter Tight",sans-serif;letter-spacing:-.01em}
+.logo small{display:block;font-size:12px;opacity:.8;margin-top:3px}
+.sync{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:99px;padding:6px 10px;font-size:12px;cursor:pointer;max-width:50%}
+.sync span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:#fff;color:var(--brand);font-weight:700;cursor:pointer;flex:none}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#fff"/><circle cx="10" cy="17" r="4" fill="#e5484d"/><circle cx="17" cy="17" r="4" fill="#ef9d12"/><circle cx="24" cy="17" r="4" fill="#25a05a"/></svg>
+      <span><b>UroStock</b><small>Urología · Quirófano</small></span>
+    </a>
+    <button class="sync" data-act="go" data-go="#ajustes" aria-label="Estado de la sincronización"><i class="d g" id="syncDot"></i><span id="syncT">Guardado</span></button>
+    <button class="me" id="meBtn" data-act="go" data-go="#ajustes" aria-label="Usuario">·</button>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--brand);color:#fff;padding-top:14px;padding-bottom:22px;margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc(50vw - 344px))}
+.hero .hello{margin:0 0 4px;font-size:14px;opacity:.85}
+.hero h1{font-size:34px;letter-spacing:-.02em;margin-bottom:16px}
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tlc{background:#fff;color:#10201f;border-radius:16px;padding:14px 12px;text-decoration:none;display:flex;flex-direction:column;gap:2px;border-top:6px solid var(--k)}
+.tlc b{font:800 40px/1 "Inter Tight",sans-serif;color:var(--k)}
+.tlc span{font-size:14px;font-weight:600}
+.tlc small{font-size:12px;color:#5a6b70}
+.demo{font-size:13px;opacity:.75;margin:12px 0 0}
+.pad{padding-block:18px}
+.pad>h2,.pad>h3{font-size:20px;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.pt{font-size:30px;letter-spacing:-.02em;margin:4px 0 12px}
+.cnt{font:600 13px/1 Inter,sans-serif;background:var(--soft);color:var(--brand2);padding:4px 8px;border-radius:99px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cat{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--k);border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:44px}
+.cn{font-weight:700}
+.dots{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.d{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;background:var(--mut)}
+.d.r{background:var(--r)}.d.a{background:var(--a)}.d.g{background:var(--g)}.d.b{background:var(--b)}
+</style>
+
+<main id="view" class="wrap" aria-live="polite"><p class="pad mut">Cargando…</p></main>
+
+<style>
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;width:100%;font-size:15px}
+button.row{cursor:pointer}
+.row.it{padding:0;gap:0}
+.rbody{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;flex:1;cursor:pointer;min-height:56px}
+.rbody:focus-visible{outline:3px solid #19b3c2}
+.rt{display:flex;flex-direction:column;flex:1;gap:2px}
+.rt b{font-weight:600;line-height:1.3}
+.rt small{color:var(--mut);font-size:13px;line-height:1.35}
+.tag{display:inline-block;color:var(--b)!important;font-weight:600}
+p.tag{margin:0 0 10px;font-size:14px}
+.qty{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.qty b{font:800 24px/1 "Inter Tight",sans-serif}
+.qty small{color:var(--mut);font-size:12px}
+.qty.r b{color:var(--r)}.qty.a b{color:var(--a)}
+.pm{display:flex;gap:5px;padding-right:8px;flex:none}
+.sq{width:42px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:22px;font-weight:700;cursor:pointer;color:var(--brand2)}
+.search{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.chip,.lv{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:40px}
+.chip.on{background:var(--k,var(--brand));border-color:var(--k,var(--brand));color:#fff}
+.lv.on{background:var(--ink);color:var(--bg)}
+.ct{font-size:12px;font-weight:600;color:var(--k);background:color-mix(in srgb,var(--k) 12%,transparent);padding:3px 8px;border-radius:99px}
+.st{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;white-space:nowrap;flex:none}
+.st.g{color:var(--g);background:color-mix(in srgb,var(--g) 14%,transparent)}
+.st.a{color:#b06d00;background:color-mix(in srgb,var(--a) 18%,transparent)}
+.st.r{color:var(--r);background:color-mix(in srgb,var(--r) 14%,transparent)}
+.st.b{color:var(--b);background:color-mix(in srgb,var(--b) 14%,transparent)}
+.st.x{color:var(--mut);background:var(--soft)}
+.cr{color:var(--r)!important;font-weight:600}
+.bc{font:800 15px/1 "Inter Tight",sans-serif;background:var(--brand);color:#fff;border-radius:10px;padding:10px 8px;min-width:72px;text-align:center;flex:none}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;min-height:44px;font-size:15px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.warn{color:var(--r);border-color:color-mix(in srgb,var(--r) 40%,transparent)}
+.btn.ghost{background:transparent;border-style:dashed;color:var(--brand2)}
+.btn.sm{padding:8px 12px;min-height:40px;font-size:14px}
+.btn.wide{width:100%;margin-top:14px}
+.btn:disabled{opacity:.5}
+.kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kit{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--k);border-radius:14px;padding:16px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:92px}
+.kit b{font:700 18px/1.15 "Inter Tight",sans-serif}
+.kit small{color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.tile b{font:700 17px/1.2 "Inter Tight",sans-serif;display:flex;justify-content:space-between;gap:6px}
+.tile small{color:var(--mut);font-size:13px}
+.mvl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.mvr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;border-top:1px solid var(--line);font-size:14px}
+.mvr:first-child{border-top:0}
+.mvr b{text-align:right;font-weight:700}
+.mvr small{color:var(--mut);font-size:12px}
+.neg{color:var(--r)}.pos{color:var(--g)}
+.bars{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
+.bar i{grid-column:1/-1;height:10px;border-radius:99px;background:var(--soft);overflow:hidden;display:block}
+.bar i span{display:block;height:100%;background:var(--k,var(--brand2));border-radius:99px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:10px 0}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px;font-weight:600;cursor:pointer;min-height:40px;font-size:14px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{font-size:16px;margin:0 0 8px}
+.card ul{margin:0;padding-left:18px}
+.card+.card{margin-top:10px}
+.info{background:var(--soft);border-radius:14px;padding:14px;font-size:14px}
+.info b{color:var(--brand2)}
+</style>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:4px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;text-decoration:none;font-size:11.5px;font-weight:600;color:var(--mut);min-height:60px}
+.nav a.on{color:var(--brand2)}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav a.reg svg{width:30px;height:30px;background:var(--brand);color:#fff;stroke:#fff;border-radius:10px;padding:4px;margin-top:-6px}
+</style>
+<nav class="nav" aria-label="Secciones">
+  <div class="wrap">
+    <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+    <a href="#material" data-tab="material"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M10 7h4M10 17h4"/></svg>Material</a>
+    <a href="#registrar" data-tab="registrar" class="reg"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>Registrar</a>
+    <a href="#pedidos" data-tab="pedidos"><svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Pedidos</a>
+    <a href="#mas" data-tab="mas"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Más</a>
+  </div>
+</nav>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,20,24,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));position:relative;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet h2{font-size:24px;margin:0 44px 8px 0;letter-spacing:-.01em}
+.sheet h3{font-size:17px;margin:18px 0 8px}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:24px;cursor:pointer;line-height:1}
+.big{display:flex;align-items:baseline;gap:12px;margin:10px 0 14px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:8px solid var(--g)}
+.big.r{border-left-color:var(--r)}.big.a{border-left-color:var(--a)}
+.big b{font:800 46px/1 "Inter Tight",sans-serif}
+.big span{color:var(--mut);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .btn{flex:1 1 130px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.kv dt{font-size:12px;color:var(--mut)}
+.kv dd{margin:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.tb{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
+.tb th,.tb td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.tb th{font-size:12px;color:var(--mut);font-weight:600}
+.tb td.n,.tb th.n{text-align:right}
+.scroll{overflow-x:auto}
+.form{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.form input:not([type=checkbox]):not([type=radio]),.form select,.form textarea{font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:400;width:100%}
+.form label.chk{flex-direction:row;align-items:center;gap:10px;font-weight:500}
+.chk input{width:22px;height:22px;flex:none}
+.stp{display:flex;align-items:stretch;gap:6px;max-width:220px}
+.stp button{width:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:22px;font-weight:700;cursor:pointer;color:var(--brand2);flex:none}
+.stp input{text-align:center;font-weight:700!important}
+.kl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.kl .kn{grid-column:1/-1;font-size:13px;color:var(--mut);font-weight:600}
+.kl .ko1{font-size:15px}
+.kl select,.kl .ko1{grid-column:1/-1}
+.kl .stp{max-width:150px}
+.kl .stp button{width:40px}
+.radios{display:flex;flex-direction:column;gap:6px}
+.radios label{flex-direction:row;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:500}
+.radios input{width:20px;height:20px}
+.warnbox{background:color-mix(in srgb,var(--a) 15%,transparent);border-radius:12px;padding:10px 12px;font-size:13px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--line);border-radius:14px;padding:22px;background:var(--card);cursor:pointer;text-align:center}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{color:var(--brand2)}
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;font-size:14px}
+.map select{font-size:15px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:#0f1f22;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:14px;z-index:60;width:min(92vw,520px);box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:15px}
+.toast[hidden]{display:none}
+.toast span{flex:1}
+.toast button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;min-height:40px}
+@media (max-width:600px){.hero h1{font-size:30px}.tlc b{font-size:34px}}
+</style>
+
+<div id="ov" class="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" data-act="close" aria-label="Cerrar">×</button><div id="shc"></div></div></div>
+<div id="toast" class="toast" hidden role="status"><span id="toastT"></span><button id="toastU" data-act="undo" hidden>Deshacer</button></div>
+
+<script>
+{
+/* ================== Constantes ================== */
+const DAY = 864e5, now = () => Date.now();
+const KEY = 'urostock-demo-v1';
+const CATS = [
+  {id:'lit', n:'Litiasis', c:'#2563eb'},
+  {id:'rtu', n:'RTU', c:'#7c3aed'},
+  {id:'enu', n:'Enucleación', c:'#c026d3'},
+  {id:'lap', n:'Laparoscopia', c:'#0891b2'},
+  {id:'sp',  n:'Suelo pélvico', c:'#be185d'},
+  {id:'cma', n:'CMA', c:'#4f46e5'},
+  {id:'and', n:'Andrología', c:'#9a3412'},
+  {id:'otr', n:'Sin clasificar', c:'#64748b'}
+];
+const ROLES = {sup:'Supervisión', enf:'Enfermería', lec:'Solo lectura'};
+const LVL = {r:'Pedir ya', a:'Vigilar', g:'Correcto'};
+const BOX_ST = {completa:['Completa','g'], esteril:['En esterilización','b'], falta:['Falta material','r'], optica:['Óptica deficiente','a'], repar:['En reparación','r']};
+const EQ_ST = {ok:['Operativo','g'], revisar:['Revisar','a'], repar:['En reparación','r'], baja:['De baja','x']};
+const MV = {consumo:'Consumo', entrada:'Entrada', ajuste:'Recuento', rotura:'Rotura / retirada'};
+const INC_KIND = ['Rotura de fibra láser','Pérdida de deflexión','Perforación o rotura de vaina','Cesta que no abre o no cierra','Guía defectuosa','Envase estéril dañado','Fallo de asa o electrodo','Fallo de pistola de circuncisión','Óptica deficiente','Otro'];
+const INC_MOM = ['Antes de usar','Durante la cirugía','Al reprocesar o limpiar'];
+const INC_CONS = ['Sin consecuencia','Se cambió el material','Se alargó la cirugía','Se suspendió el procedimiento'];
+
+/* ================== Utilidades ================== */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const D = days => ymd(new Date(now() + days*DAY));
+const parseYmd = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d).getTime(); };
+const daysTo = s => Math.round((parseYmd(s) - parseYmd(ymd(new Date()))) / DAY);
+const fdate = ts => ts ? new Date(ts).toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'2-digit'}) : '—';
+const fdt = ts => ts ? new Date(ts).toLocaleString('es-ES', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
+const sod = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+function ago(ts){
+  if(!ts) return 'nunca';
+  const m = Math.round((now()-ts)/6e4);
+  if(m < 1) return 'ahora';
+  if(m < 60) return `hace ${m} min`;
+  const h = Math.round(m/60);
+  if(h < 24) return `hace ${h} h`;
+  const d = Math.round(h/24);
+  return d === 1 ? 'ayer' : `hace ${d} días`;
+}
+const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length-1];
+
+/* ================== Datos de ejemplo ================== */
+function I(id, name, cats, stock, min, opt, o={}){
+  return {id, name, cats, stock, min, opt, sergas:'', ref:'', prov:'', loc:'', owner:o.dep?'deposito':'propio', exp:!!o.exp, lots:o.lots||[], lastMove:0, lastCount:0};
+}
+function rng(s){ return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function seed(){
+  const t = now();
+  const items = [
+    I('v1','Vaina de acceso ureteral 10/12 Fr · 36 cm',['lit'],7,4,10),
+    I('v2','Vaina de acceso ureteral 10/12 Fr · 46 cm',['lit'],2,4,8),
+    I('v3','Vaina de acceso ureteral 11/13 Fr · 36 cm',['lit'],5,3,8),
+    I('v4','Vaina de acceso ureteral 12/14 Fr · 46 cm',['lit'],3,2,6),
+    I('g1','Guía hidrofílica 0,035" · 150 cm',['lit','rtu'],18,10,30),
+    I('g2','Guía de seguridad PTFE 0,035" · 150 cm',['lit'],9,8,20),
+    I('g3','Guía rígida tipo super stiff 0,035"',['lit'],4,3,8),
+    I('c1','Cesta extractora de nitinol 1,9 Fr',['lit'],6,4,10),
+    I('c2','Cesta extractora de nitinol 2,2 Fr',['lit'],1,3,6),
+    I('f1','Fibra láser 200 µm (uso único)',['lit'],8,6,15),
+    I('f2','Fibra láser 272 µm (uso único)',['lit'],12,6,15),
+    I('urf','Ureteroscopio flexible de uso único',['lit'],4,3,8,{exp:1,lots:[{l:'U2511',e:D(210),q:4}]}),
+    I('dj1','Catéter doble J 4,8 Fr · 24 cm',['lit'],6,4,10),
+    I('dj2','Catéter doble J 6 Fr · 26 cm',['lit'],14,8,20),
+    I('dj3','Catéter doble J 7 Fr · 26 cm',['lit'],3,4,10),
+    I('dj4','Doble J de larga duración 7 Fr · 26 cm',['lit'],2,1,3,{exp:1,lots:[{l:'DL2309',e:D(48),q:2}]}),
+    I('cu1','Catéter ureteral 5 Fr punta abierta',['lit'],10,6,15),
+    I('cu2','Catéter ureteral 6 Fr punta abierta',['lit'],7,6,15),
+    I('bd','Balón dilatador ureteral 4 cm',['lit'],1,1,2,{exp:1,lots:[{l:'BD2401',e:D(25),q:1}]}),
+    I('a1','Asa de resección bipolar 24 Fr',['rtu'],9,8,20),
+    I('a2','Electrodo de coagulación (bola) bipolar',['rtu'],5,3,8),
+    I('a3','Electrodo de vaporización (botón)',['rtu'],3,2,5),
+    I('s3','Sonda vesical de 3 vías 22 Fr',['rtu','enu'],25,15,40),
+    I('ev','Evacuador tipo Ellik (uso único)',['rtu','enu'],6,4,10),
+    I('f3','Fibra láser 550 µm (enucleación)',['enu'],5,4,10),
+    I('m1','Cuchillas de morcelador',['enu'],3,3,8),
+    I('t5','Trócar 5 mm',['lap'],12,8,20),
+    I('t12','Trócar 10/12 mm',['lap'],6,6,15),
+    I('hl1','Clips Hem-o-lok ML (cartucho)',['lap'],10,6,15),
+    I('hl2','Clips Hem-o-lok L (cartucho)',['lap'],2,4,10),
+    I('be','Bolsa de extracción',['lap'],4,3,8),
+    I('ls','Pinza de sellado vascular 5 mm',['lap'],3,2,5),
+    I('mt','Malla de incontinencia transobturadora (TOT)',['sp'],3,2,4,{exp:1,lots:[{l:'MT2402',e:D(400),q:3}]}),
+    I('mr','Malla de incontinencia retropúbica (TVT)',['sp'],2,1,3,{exp:1,lots:[{l:'MR2311',e:D(300),q:2}]}),
+    I('mp','Malla de prolapso (sacrocolpopexia)',['sp'],1,1,2,{exp:1,lots:[{l:'MP2312',e:D(40),q:1}]}),
+    I('sm','Cabestrillo masculino',['sp','and'],1,1,2,{exp:1,dep:1,lots:[{l:'CM2405',e:D(520),q:1}]}),
+    ...[[12,2,2],[14,4,3],[16,2,4],[18,6,4],[20,5,4],[22,1,3],[24,3,2]].map(([n,s,m]) => I('pc'+n,'Dispositivo de circuncisión nº '+n,['cma'],s,m,m+4)),
+    I('vk','Kit de vasectomía',['cma','and'],8,5,12),
+    I('pp1','Prótesis de pene maleable',['and'],1,1,1,{exp:1,dep:1,lots:[{l:'PM2402',e:D(610),q:1}]}),
+    I('pp2','Prótesis de pene inflable (3 componentes)',['and'],1,1,1,{exp:1,dep:1,lots:[{l:'PI2406',e:D(700),q:1}]})
+  ];
+  const LOC = {lit:'Armario L', rtu:'Armario R', enu:'Armario R', lap:'Armario P', sp:'Armario S', cma:'Carro CMA', and:'Armario S'};
+  const PROV = ['Proveedor A','Proveedor B','Proveedor C','Proveedor D'];
+  items.forEach((it, i) => {
+    it.sergas = String(410200 + i*37);
+    it.ref = 'REF-' + (1000 + i*13);
+    it.prov = PROV[i % PROV.length];
+    it.loc = (LOC[it.cats[0]] || 'Almacén') + ' · balda ' + (1 + i % 4);
+    it.lastCount = t - (3 + (i*7) % 18) * DAY;
+  });
+  const eq = [
+    {id:'e1',name:'Ureteroscopio flexible reutilizable nº 1',cats:['lit'],serial:'FX-1042',st:'ok',uses:38,since:0,note:''},
+    {id:'e2',name:'Ureteroscopio flexible reutilizable nº 2',cats:['lit'],serial:'FX-1187',st:'repar',uses:61,since:t-23*DAY,note:'Pérdida de deflexión hacia abajo'},
+    {id:'e3',name:'Ureteroscopio semirrígido 8/9,8 Fr',cats:['lit'],serial:'SR-0311',st:'ok',uses:112,since:0,note:''},
+    {id:'e4',name:'Cistoscopio flexible nº 1',cats:['rtu'],serial:'CF-2210',st:'ok',uses:240,since:0,note:''},
+    {id:'e5',name:'Cistoscopio flexible nº 2',cats:['rtu'],serial:'CF-2214',st:'revisar',uses:198,since:0,note:'Mancha en la imagen'},
+    {id:'e6',name:'Óptica 30° 4 mm nº 1',cats:['rtu','enu'],serial:'OP-3301',st:'ok',uses:0,since:0,note:''},
+    {id:'e7',name:'Óptica 30° 4 mm nº 2',cats:['rtu'],serial:'OP-3307',st:'revisar',uses:0,since:0,note:'Imagen turbia'},
+    {id:'e8',name:'Generador de láser de holmio',cats:['lit','enu'],serial:'LH-100',st:'ok',uses:0,since:0,note:''},
+    {id:'e9',name:'Morcelador',cats:['enu'],serial:'MC-0902',st:'ok',uses:0,since:0,note:''}
+  ];
+  const boxes = [
+    {id:'b1',code:'RTU-1',name:'Resectoscopio bipolar',cats:['rtu'],def:['Vaina continua 26 Fr','Óptica 30°','Incluye vaina de cistoscopio 22 Fr'],st:'completa',chk:t-1*DAY,by:'Marta',note:''},
+    {id:'b2',code:'RTU-2',name:'Resectoscopio bipolar',cats:['rtu'],def:['Vaina continua 24 Fr','Óptica 12°'],st:'falta',chk:t-2*DAY,by:'Luis',note:'Falta el elemento de trabajo'},
+    {id:'b3',code:'RTU-3',name:'Resectoscopio bipolar',cats:['rtu'],def:['Vaina continua 26 Fr','Óptica 30°'],st:'esteril',chk:t-3*DAY,by:'Marta',note:''},
+    {id:'b4',code:'CIS-1',name:'Cistoscopia rígida',cats:['rtu'],def:['Vaina 21 Fr','Ópticas de 30° y 70°','Puente de Albarrán'],st:'completa',chk:t-9*DAY,by:'Luis',note:''},
+    {id:'b5',code:'URS-1',name:'Ureteroscopia semirrígida',cats:['lit'],def:['Pinza de cuerpo extraño','Pinza de biopsia'],st:'completa',chk:t-2*DAY,by:'Marta',note:''},
+    {id:'b6',code:'LAP-1',name:'Laparoscopia urológica',cats:['lap'],def:['3 pinzas fenestradas','Tijera curva','2 portaagujas'],st:'completa',chk:t-4*DAY,by:'Ana',note:''},
+    {id:'b7',code:'LAP-2',name:'Laparoscopia urológica',cats:['lap'],def:['3 pinzas fenestradas','2 portaagujas','Sin tijera'],st:'repar',chk:t-6*DAY,by:'Ana',note:'Tijera enviada a reparar'},
+    {id:'b8',code:'HOLEP-1',name:'Enucleación láser',cats:['enu'],def:['Resectoscopio láser 26 Fr','Nefroscopio para morcelador','Óptica 30°'],st:'completa',chk:t-1*DAY,by:'Marta',note:''},
+    {id:'b9',code:'CIRC-1',name:'Circuncisión',cats:['cma'],def:['Instrumental básico de cirugía menor'],st:'completa',chk:t-1*DAY,by:'Luis',note:''}
+  ];
+  const kits = [
+    {id:'k1',n:'URS flexible',cats:['lit'],L:[{l:'Vaina de acceso',o:['v1','v2','v3','v4'],q:1},{l:'Guía hidrofílica',o:['g1'],q:1},{l:'Guía de seguridad',o:['g2'],q:1},{l:'Ureteroscopio',o:['e1','e2','urf'],q:1},{l:'Fibra láser',o:['f2','f1'],q:1},{l:'Cesta',o:['c1','c2'],q:1},{l:'Doble J',o:['dj2','dj1','dj3'],q:1}]},
+    {id:'k2',n:'URS semirrígida',cats:['lit'],L:[{l:'Guía hidrofílica',o:['g1'],q:1},{l:'Fibra láser',o:['f2','f1'],q:1},{l:'Cesta',o:['c1','c2'],q:0},{l:'Doble J o catéter',o:['dj2','dj1','dj3','cu1','cu2'],q:1}]},
+    {id:'k3',n:'HoLEP',cats:['enu'],L:[{l:'Fibra láser',o:['f3'],q:1},{l:'Cuchillas de morcelador',o:['m1'],q:1},{l:'Sonda de 3 vías',o:['s3'],q:1},{l:'Evacuador',o:['ev'],q:1}]},
+    {id:'k4',n:'RTU vejiga',cats:['rtu'],L:[{l:'Asa de resección',o:['a1'],q:1},{l:'Electrodo de coagulación',o:['a2'],q:0},{l:'Sonda de 3 vías',o:['s3'],q:1},{l:'Evacuador',o:['ev'],q:1}]},
+    {id:'k5',n:'RTU próstata',cats:['rtu'],L:[{l:'Asa de resección',o:['a1'],q:1},{l:'Electrodo de coagulación',o:['a2','a3'],q:1},{l:'Sonda de 3 vías',o:['s3'],q:1},{l:'Evacuador',o:['ev'],q:1}]},
+    {id:'k6',n:'Laparoscopia',cats:['lap'],L:[{l:'Trócar 10/12 mm',o:['t12'],q:1},{l:'Trócar 5 mm',o:['t5'],q:2},{l:'Clips ML',o:['hl1'],q:1},{l:'Clips L',o:['hl2'],q:1},{l:'Bolsa de extracción',o:['be'],q:1},{l:'Sellado vascular',o:['ls'],q:1}]},
+    {id:'k7',n:'Circuncisión',cats:['cma'],L:[{l:'Pistola (elige la talla)',o:['pc12','pc14','pc16','pc18','pc20','pc22','pc24'],d:2,q:1}]},
+    {id:'k8',n:'Doble J / cateterismo',cats:['lit'],L:[{l:'Guía hidrofílica',o:['g1'],q:1},{l:'Doble J o catéter',o:['dj2','dj1','dj3','dj4','cu1','cu2'],q:1}]},
+    {id:'k9',n:'Malla / cabestrillo',cats:['sp'],L:[{l:'Malla',o:['mt','mr','mp','sm'],q:1}]},
+    {id:'k10',n:'Vasectomía',cats:['cma','and'],L:[{l:'Kit',o:['vk'],q:1}]}
+  ];
+  const users = [
+    {id:'u1',name:'Ana · supervisora',role:'sup'},
+    {id:'u2',name:'Marta · enfermera',role:'enf'},
+    {id:'u3',name:'Luis · enfermero',role:'enf'},
+    {id:'u4',name:'Urología · consulta',role:'lec'}
+  ];
+  const st = {v:1, users, me:'u1', items, eq, boxes, kits, moves:[], orders:[], incs:[],
+    plan:{k1:8,k2:3,k3:10,k4:12,k5:6,k6:5,k7:15,k8:4,k9:1,k10:3}, changed:t, created:t};
+
+  // Historial simulado de 45 días (solo para que informes y avisos tengan contenido)
+  const R = rng(7), U = ['u2','u3'];
+  const slow = new Set(['dj4','bd','mt','mr','mp','sm','pp1','pp2']);
+  const rate = {k1:[1,2],k2:[0,1],k3:[1,3],k4:[2,3],k5:[0,2],k6:[0,2],k7:[0,5],k8:[0,2],k10:[0,1]};
+  const used = {};
+  const find = id => items.find(x => x.id === id);
+  for(let d = 45; d >= 1; d--){
+    const day = new Date(); day.setHours(8,0,0,0); day.setDate(day.getDate() - d);
+    const wd = day.getDay();
+    if(wd === 0 || wd === 6) continue;
+    if(wd === 1){
+      for(const id in used){
+        if(used[id] > 0){
+          const ts = day.getTime() + 30*6e4;
+          st.moves.push({id:uid(), ts, u:'u1', t:'entrada', i:id, q:used[id], k:'', n:'Reposición semanal'});
+          find(id).lastMove = Math.max(find(id).lastMove, ts);
+        }
+        used[id] = 0;
+      }
+    }
+    for(const k of kits){
+      const r = rate[k.id]; if(!r) continue;
+      const n = r[0] + Math.floor(R() * (r[1] - r[0] + 1));
+      for(let p = 0; p < n; p++){
+        const ts = day.getTime() + (1 + Math.floor(R()*8))*36e5 + Math.floor(R()*60)*6e4;
+        const u = U[Math.floor(R()*2)];
+        k.L.forEach(L => {
+          if(!L.q && R() > .3) return;
+          const q = L.q || 1;
+          let o = L.o[L.d || 0];
+          if(L.o.length > 1 && R() < .35) o = L.o[Math.floor(R()*L.o.length)];
+          const it = find(o);
+          if(!it || slow.has(o)) return;
+          st.moves.push({id:uid(), ts, u, t:'consumo', i:o, q:-q, k:k.n, n:''});
+          used[o] = (used[o] || 0) + q;
+          it.lastMove = Math.max(it.lastMove, ts);
+        });
+      }
+    }
+  }
+  st.moves.sort((a,b) => a.ts - b.ts);
+  Object.entries({dj4:100,bd:130,mt:95,mr:140,mp:60,sm:200,pp1:240,pp2:180}).forEach(([id,dd]) => { find(id).lastMove = t - dd*DAY; });
+  st.orders = [
+    {id:uid(), i:'hl2', q:8, ts:t-3*DAY, u:'u1', st:'pend', n:''},
+    {id:uid(), i:'c2', q:5, ts:t-1*DAY, u:'u1', st:'pend', n:''},
+    {id:uid(), i:'dj2', q:10, ts:t-12*DAY, u:'u1', st:'rec', rts:t-9*DAY, rq:10, n:''},
+    {id:uid(), i:'a1', q:12, ts:t-20*DAY, u:'u1', st:'rec', rts:t-15*DAY, rq:12, n:''},
+    {id:uid(), i:'f2', q:10, ts:t-10*DAY, u:'u1', st:'rec', rts:t-6*DAY, rq:10, n:''},
+    {id:uid(), i:'v1', q:6, ts:t-16*DAY, u:'u1', st:'rec', rts:t-11*DAY, rq:6, n:''}
+  ];
+  st.incs = [
+    {id:uid(), ts:t-5*DAY, u:'u2', tt:'item', ti:'f2', kind:INC_KIND[0], mom:INC_MOM[1], cons:INC_CONS[1], lot:'F2406', prov:true, aemps:false, n:'Rotura en la punta al activar'},
+    {id:uid(), ts:t-18*DAY, u:'u3', tt:'item', ti:'f2', kind:INC_KIND[0], mom:INC_MOM[1], cons:INC_CONS[1], lot:'F2406', prov:false, aemps:false, n:''},
+    {id:uid(), ts:t-25*DAY, u:'u2', tt:'eq', ti:'e2', kind:INC_KIND[1], mom:INC_MOM[1], cons:INC_CONS[2], lot:'FX-1187', prov:true, aemps:false, n:'Se terminó con el nº 1'},
+    {id:uid(), ts:t-12*DAY, u:'u3', tt:'item', ti:'v2', kind:INC_KIND[5], mom:INC_MOM[0], cons:INC_CONS[1], lot:'V2405', prov:false, aemps:false, n:''},
+    {id:uid(), ts:t-8*DAY, u:'u2', tt:'item', ti:'pc16', kind:INC_KIND[7], mom:INC_MOM[1], cons:INC_CONS[1], lot:'PC2410', prov:true, aemps:false, n:''}
+  ];
+  return st;
+}
+
+/* ================== Estado y guardado ================== */
+let S = null, UNDO = null, cur = 'inicio', rp = 30;
+let filt = {cat:'all', q:'', lv:''};
+let IMP = {mode:'cat'};
+function load(){ try { const t = localStorage.getItem(KEY); if(t) return JSON.parse(t); } catch(e){} return null; }
+function save(){ S.changed = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} paintTop(); }
+function snap(){ UNDO = JSON.stringify(S); }
+
+const item = id => S.items.find(x => x.id === id);
+const equip = id => S.eq.find(x => x.id === id);
+const user = id => S.users.find(x => x.id === id);
+const me = () => user(S.me) || S.users[0];
+const short = id => (user(id)?.name || '').split(' · ')[0];
+function can(a){
+  const r = me().role;
+  if(r === 'sup') return true;
+  if(r === 'enf') return ['move','box','eq','inc'].includes(a);
+  return false;
+}
+const lvl = it => it.stock < it.min ? 'r' : (it.stock < it.opt && it.stock < it.min + Math.max(1, Math.round((it.opt - it.min)/3))) ? 'a' : 'g';
+const pend = id => S.orders.find(o => o.i === id && o.st === 'pend');
+const nameOf = id => item(id)?.name || equip(id)?.name || '¿?';
+const usedCats = () => CATS.filter(k => S.items.some(i => i.cats.includes(k.id)));
+function leadTime(id){
+  const R = S.orders.filter(o => o.i === id && o.st === 'rec' && o.rts);
+  if(!R.length) return null;
+  return Math.round(R.reduce((s,o) => s + (o.rts - o.ts), 0) / R.length / DAY);
+}
+
+function move(t, id, q, x={}){
+  const it = item(id); if(!it) return;
+  if(t === 'ajuste'){
+    const diff = q - it.stock;
+    it.stock = q; it.lastCount = now();
+    S.moves.push({id:uid(), ts:now(), u:S.me, t, i:id, q:diff, k:'', n:x.n||''});
+  } else {
+    const sign = t === 'entrada' ? 1 : -1;
+    it.stock = Math.max(0, it.stock + sign*q);
+    if(sign < 0 && it.lots.length){
+      let r = q;
+      it.lots.sort((a,b) => String(a.e||'9').localeCompare(String(b.e||'9')));
+      for(const l of it.lots){ const k = Math.min(l.q, r); l.q -= k; r -= k; if(!r) break; }
+      it.lots = it.lots.filter(l => l.q > 0);
+    }
+    if(sign > 0 && x.lot){
+      const L = it.lots.find(l => l.l === x.lot);
+      if(L) L.q += q; else it.lots.push({l:x.lot, e:x.exp||'', q});
+    }
+    S.moves.push({id:uid(), ts:now(), u:S.me, t, i:id, q:sign*q, k:x.k||'', n:x.n||''});
+  }
+  it.lastMove = now();
+}
+
+function alerts(){
+  const A = [], t = now();
+  S.items.forEach(it => {
+    if(lvl(it) === 'r' && !pend(it.id)) A.push({k:'r', t:it.name, s:`Quedan ${it.stock} (mínimo ${it.min}) y no hay pedido en curso`, go:'item:'+it.id});
+    it.lots.forEach(l => {
+      if(!l.e) return;
+      const d = daysTo(l.e);
+      if(d <= 60) A.push({k:d < 0 ? 'r' : 'a', t:`${it.name} · lote ${l.l}`, s:d < 0 ? `Caducado hace ${-d} días` : `Caduca en ${d} días (${fdate(parseYmd(l.e))})`, go:'item:'+it.id});
+    });
+    if(it.lastMove && t - it.lastMove > 90*DAY) A.push({k:'a', t:it.name, s:`Sin movimiento en ${Math.round((t-it.lastMove)/DAY)} días: revisa la caducidad`, go:'item:'+it.id});
+  });
+  S.boxes.forEach(b => {
+    if(['falta','optica','repar'].includes(b.st)) A.push({k:BOX_ST[b.st][1] === 'r' ? 'r' : 'a', t:'Caja ' + b.code, s:BOX_ST[b.st][0] + (b.note ? ': ' + b.note : ''), go:'box:'+b.id});
+    else if(t - b.chk > 7*DAY) A.push({k:'a', t:'Caja ' + b.code, s:`Sin revisar desde ${ago(b.chk)}`, go:'box:'+b.id});
+  });
+  S.eq.forEach(e => {
+    if(e.st === 'repar') A.push({k:t - e.since > 15*DAY ? 'r' : 'a', t:e.name, s:`En reparación (${ago(e.since)})`, go:'eq:'+e.id});
+    else if(e.st === 'revisar') A.push({k:'a', t:e.name, s:'Pendiente de revisar' + (e.note ? ': ' + e.note : ''), go:'eq:'+e.id});
+  });
+  return A.sort((a,b) => (a.k === 'r' ? 0 : 1) - (b.k === 'r' ? 0 : 1));
+}
+
+/* ================== Piezas de interfaz ================== */
+const stp = (id, val, extra='') => `<span class="stp"><button type="button" data-act="stp" data-d="-1" aria-label="Menos">−</button><input id="${id}" type="number" inputmode="numeric" min="0" value="${val}" ${extra}><button type="button" data-act="stp" data-d="1" aria-label="Más">+</button></span>`;
+const catChip = c => `<span class="ct" style="--k:${catOf(c).c}">${esc(catOf(c).n)}</span>`;
+function rowItem(i){
+  const l = lvl(i), p = pend(i.id);
+  return `<div class="row it"><button class="rbody" data-act="item" data-id="${i.id}"><i class="d ${l}"></i><span class="rt"><b>${esc(i.name)}</b><small>${i.cats.map(c => esc(catOf(c).n)).join(' · ')} · ${esc(i.loc)}${i.owner === 'deposito' ? ' · en depósito' : ''}</small>${p ? `<small class="tag">Pedido en curso: ${p.q} ud · ${ago(p.ts)}</small>` : ''}</span><span class="qty ${l}"><b>${i.stock}</b><small>mín ${i.min}</small></span></button>${can('move') ? `<span class="pm"><button class="sq" data-act="q" data-id="${i.id}" data-d="-1" aria-label="Restar uno">−</button><button class="sq" data-act="q" data-id="${i.id}" data-d="1" aria-label="Sumar uno">+</button></span>` : ''}</div>`;
+}
+function mvRow(m, withName){
+  return `<div class="mvr"><span>${withName ? `<b style="text-align:left;font-weight:600">${esc(nameOf(m.i))}</b><br>` : ''}${MV[m.t] || esc(m.t)}${m.k ? ' · ' + esc(m.k) : ''}${m.n ? ' · ' + esc(m.n) : ''}</span><b class="${m.q < 0 ? 'neg' : 'pos'}">${m.q > 0 ? '+' : ''}${m.q}</b><small>${fdt(m.ts)}</small><small>${esc(short(m.u))}</small></div>`;
+}
+const bars = (rows, max) => `<div class="bars">${rows.map(r => `<div class="bar" style="--k:${r.c || 'var(--brand2)'}"><span>${esc(r.n)}</span><b>${r.v}</b><i><span style="width:${max ? Math.max(3, Math.round(r.v/max*100)) : 0}%"></span></i></div>`).join('')}</div>`;
+
+/* ================== Vistas ================== */
+const VIEWS = {
+  inicio(){
+    const c = {r:0, a:0, g:0}; S.items.forEach(i => c[lvl(i)]++);
+    const A = alerts();
+    const today = S.moves.filter(m => m.ts >= sod()).length;
+    return `
+    <div class="hero">
+      <p class="hello">Hola, ${esc(me().name.split(' · ')[0])} · ${ROLES[me().role]}</p>
+      <h1>Estado del material</h1>
+      <div class="tl">
+        <a class="tlc" style="--k:var(--r)" href="#material" data-act="flt" data-lv="r"><b>${c.r}</b><span>Pedir ya</span><small>bajo el mínimo</small></a>
+        <a class="tlc" style="--k:var(--a)" href="#material" data-act="flt" data-lv="a"><b>${c.a}</b><span>Vigilar</span><small>cerca del mínimo</small></a>
+        <a class="tlc" style="--k:var(--g)" href="#material" data-act="flt" data-lv="g"><b>${c.g}</b><span>Correcto</span><small>stock suficiente</small></a>
+      </div>
+      <p class="demo">Datos de ejemplo · ${today} movimientos registrados hoy</p>
+    </div>
+    <section class="pad">
+      <h2>Por categoría</h2>
+      <div class="cats">${usedCats().map(k => {
+        const n = {r:0, a:0, g:0}; S.items.filter(i => i.cats.includes(k.id)).forEach(i => n[lvl(i)]++);
+        return `<button class="cat" data-act="flt" data-cat="${k.id}" style="--k:${k.c}"><span class="cn">${esc(k.n)}</span><span class="dots"><i class="d r"></i>${n.r}&nbsp; <i class="d a"></i>${n.a}&nbsp; <i class="d g"></i>${n.g}</span></button>`;
+      }).join('')}
+        <a class="cat" href="#cajas" style="--k:#334155;text-decoration:none"><span class="cn">Cajas de instrumental</span><span class="dots">${S.boxes.filter(b => b.st === 'completa').length} de ${S.boxes.length} completas</span></a>
+      </div>
+      <h2>Avisos <span class="cnt">${A.length}</span></h2>
+      ${A.length ? `<div class="list">${A.map(a => `<button class="row" data-act="go" data-go="${a.go}"><i class="d ${a.k}"></i><span class="rt"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span></button>`).join('')}</div>` : '<p class="mut">Sin avisos.</p>'}
+    </section>`;
+  },
+
+  material(){
+    return `<section class="pad">
+      <h1 class="pt">Material</h1>
+      <input id="q" class="search" type="search" placeholder="Buscar por nombre, código SERGAS o referencia" value="${esc(filt.q)}" autocomplete="off">
+      <div class="chips scroll"><button class="chip ${filt.cat === 'all' ? 'on' : ''}" data-act="cat" data-cat="all">Todo</button>${usedCats().map(k => `<button class="chip ${filt.cat === k.id ? 'on' : ''}" style="--k:${k.c}" data-act="cat" data-cat="${k.id}">${esc(k.n)}</button>`).join('')}</div>
+      <div class="chips">${['r','a','g'].map(l => `<button class="lv ${filt.lv === l ? 'on' : ''}" data-act="lv" data-lv="${l}"><i class="d ${l}"></i>${LVL[l]}</button>`).join('')}</div>
+      <div id="mlist">${matList()}</div>
+      ${can('cat') ? '<button class="btn ghost wide" data-act="itemForm">+ Dar de alta material nuevo</button>' : ''}
+    </section>`;
+  },
+
+  registrar(){
+    const T = S.moves.filter(m => m.ts >= sod()).slice().reverse();
+    return `<section class="pad">
+      <h1 class="pt">Registrar consumo</h1>
+      <p class="mut" style="margin-top:0">Elige el procedimiento. Se descuenta el material habitual y solo corriges lo que haya cambiado.</p>
+      ${can('move') ? `<div class="kits">${S.kits.map(k => `<button class="kit" data-act="kit" data-id="${k.id}" style="--k:${catOf(k.cats[0]).c}"><b>${esc(k.n)}</b><small>${k.L.length} ${k.L.length === 1 ? 'material' : 'materiales'}</small></button>`).join('')}</div>` : '<p class="info">Tu usuario es de solo lectura.</p>'}
+      <h2>Registrado hoy <span class="cnt">${T.length}</span></h2>
+      ${T.length ? `<div class="mvl">${T.slice(0,30).map(m => mvRow(m, true)).join('')}</div>` : '<p class="mut">Todavía nada hoy.</p>'}
+    </section>`;
+  },
+
+  pedidos(){
+    const sugRow = i => `<div class="row it"><button class="rbody" data-act="item" data-id="${i.id}"><i class="d ${lvl(i)}"></i><span class="rt"><b>${esc(i.name)}</b><small>Hay ${i.stock} · mínimo ${i.min} · sugerido ${Math.max(i.opt - i.stock, 1)}${i.owner === 'deposito' ? ' · reposición de depósito' : ''}</small></span></button>${can('order') ? `<span class="pm"><button class="btn sm" data-act="order" data-id="${i.id}">Pedir</button></span>` : ''}</div>`;
+    const sug = S.items.filter(i => lvl(i) === 'r' && !pend(i.id));
+    const near = S.items.filter(i => lvl(i) === 'a' && !pend(i.id));
+    const P = S.orders.filter(o => o.st === 'pend').sort((a,b) => a.ts - b.ts);
+    const R = S.orders.filter(o => o.st === 'rec').sort((a,b) => b.rts - a.rts).slice(0, 10);
+    return `<section class="pad">
+      <h1 class="pt">Pedidos</h1>
+      <p class="info" style="margin:0">Aquí se deja constancia de lo que se pide y de cuándo llega. El pedido se sigue tramitando por el circuito habitual.</p>
+      <h2>Para pedir ya <span class="cnt">${sug.length}</span></h2>
+      <p class="mut small" style="margin-top:-4px">Por debajo del mínimo y sin pedido en curso. Cantidad sugerida: hasta el stock óptimo.</p>
+      <div class="list">${sug.map(sugRow).join('') || '<p class="mut">Nada por debajo del mínimo.</p>'}</div>
+      ${sug.length > 1 && can('order') ? `<button class="btn ghost wide" data-act="orderAll">Marcar todo lo de arriba como pedido (${sug.length})</button>` : ''}
+      ${near.length ? `<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Cerca del mínimo (${near.length})</summary><div class="list" style="margin-top:8px">${near.map(sugRow).join('')}</div></details>` : ''}
+      <h2>En curso <span class="cnt">${P.length}</span></h2>
+      <div class="list">${P.map(o => `<div class="row it"><button class="rbody" data-act="item" data-id="${o.i}"><i class="d b"></i><span class="rt"><b>${esc(nameOf(o.i))}</b><small>${o.q} ud · pedido el ${fdate(o.ts)} (${ago(o.ts)}) por ${esc(short(o.u))}${o.n ? ' · ' + esc(o.n) : ''}</small></span></button>${can('move') ? `<span class="pm"><button class="btn sm" data-act="recv" data-id="${o.i}">Recibido</button></span>` : ''}</div>`).join('') || '<p class="mut">Ningún pedido en curso.</p>'}</div>
+      <h2>Recibidos recientemente</h2>
+      ${R.length ? `<div class="mvl">${R.map(o => `<div class="mvr"><span>${esc(nameOf(o.i))}</span><b class="pos">+${o.rq ?? o.q}</b><small>Llegó el ${fdate(o.rts)}</small><small>${Math.round((o.rts - o.ts)/DAY)} días de plazo</small></div>`).join('')}</div>` : '<p class="mut">Sin recepciones.</p>'}
+    </section>`;
+  },
+
+  mas(){
+    const A = alerts();
+    const T = [
+      ['cajas','Cajas de instrumental', `${S.boxes.filter(b => b.st !== 'completa').length} no disponibles`],
+      ['equipos','Equipos', `${S.eq.filter(e => e.st !== 'ok').length} fuera de servicio o a revisar`],
+      ['prevision','Previsión de quirófanos','Material necesario frente al stock'],
+      ['relevo','Relevo','Resumen para quien entra de nuevo'],
+      ['incidencias','Fallos y roturas', `${S.incs.length} registrados`],
+      ['informes','Informes','Consumo, roturas y exportación'],
+      ['importar','Importar Excel','Carga inicial y pedidos'],
+      ['ajustes','Usuarios y datos', `${S.users.length} usuarios`]
+    ];
+    return `<section class="pad">
+      <h1 class="pt">Más</h1>
+      <div class="tiles">${T.map(([h,n,s]) => `<a class="tile" href="#${h}"><b>${esc(n)}</b><small>${esc(s)}</small></a>`).join('')}</div>
+      <p class="mut small" style="margin-top:16px">${A.length} avisos activos en Inicio.</p>
+    </section>`;
+  },
+
+  cajas(){
+    return `<section class="pad">
+      <h1 class="pt">Cajas de instrumental</h1>
+      <p class="mut small" style="margin-top:0">Toca una caja para revisarla. Debajo de cada nombre va lo que la distingue de las demás.</p>
+      <div class="list">${S.boxes.map(b => {
+        const [t,k] = BOX_ST[b.st]; const old = now() - b.chk > 7*DAY;
+        return `<button class="row" data-act="box" data-id="${b.id}"><span class="bc">${esc(b.code)}</span><span class="rt"><b>${esc(b.name)}</b><small>${b.def.map(esc).join(' · ')}</small><small class="${old ? 'cr' : ''}">Revisada ${ago(b.chk)}${b.by ? ' por ' + esc(b.by) : ''}${b.note ? ' · ' + esc(b.note) : ''}</small></span><span class="st ${k}">${t}</span></button>`;
+      }).join('')}</div>
+      ${can('cat') ? '<button class="btn ghost wide" data-act="boxForm">+ Añadir caja</button>' : ''}
+    </section>`;
+  },
+
+  equipos(){
+    return `<section class="pad">
+      <h1 class="pt">Equipos</h1>
+      <p class="mut small" style="margin-top:0">Material inventariable, controlado por número de serie. Los usos se suman al registrar un procedimiento.</p>
+      <div class="list">${S.eq.map(e => {
+        const [t,k] = EQ_ST[e.st];
+        return `<button class="row" data-act="eq" data-id="${e.id}"><span class="rt"><b>${esc(e.name)}</b><small>Serie ${esc(e.serial)}${e.uses ? ' · ' + e.uses + ' usos' : ''}${e.st === 'repar' && e.since ? ' · en reparación ' + ago(e.since) : ''}</small>${e.note ? `<small>${esc(e.note)}</small>` : ''}</span><span class="st ${k}">${t}</span></button>`;
+      }).join('')}</div>
+      ${can('cat') ? '<button class="btn ghost wide" data-act="eqForm">+ Añadir equipo</button>' : ''}
+    </section>`;
+  },
+
+  prevision(){
+    return `<section class="pad">
+      <h1 class="pt">Previsión</h1>
+      <p class="mut" style="margin-top:0">Indica cuántos procedimientos hay programados en los próximos días (solo el número, sin datos de pacientes). Se calcula el material con la opción habitual de cada kit y se compara con el stock.</p>
+      <div class="list">${S.kits.map(k => `<div class="row"><span class="rt"><b>${esc(k.n)}</b></span>${stp('pl-' + k.id, S.plan[k.id] || 0, `data-pl="${k.id}"`)}</div>`).join('')}</div>
+      <h2>Resultado</h2>
+      <div id="pres">${planHTML()}</div>
+    </section>`;
+  },
+
+  relevo(){
+    const R = relevoData();
+    const sec = (t, arr, f) => `<div class="card"><h3>${t} <span class="cnt">${arr.length}</span></h3>${arr.length ? `<ul>${arr.map(x => `<li>${f(x)}</li>`).join('')}</ul>` : '<span class="mut small">Nada.</span>'}</div>`;
+    return `<section class="pad">
+      <h1 class="pt">Relevo</h1>
+      <p class="mut" style="margin-top:0">Lo que necesita saber quien coge el control del material, por ejemplo cuando falta la persona encargada.</p>
+      ${sec('Bajo mínimos sin pedir', R.low, i => `<b>${esc(i.name)}</b>: quedan ${i.stock} (mín. ${i.min})`)}
+      ${sec('Pedidos en curso', R.ped, o => `<b>${esc(nameOf(o.i))}</b>: ${o.q} ud, pedido ${ago(o.ts)} por ${esc(short(o.u))}`)}
+      ${sec('Cajas no disponibles', R.box, b => `<b>${esc(b.code)}</b>: ${BOX_ST[b.st][0]}${b.note ? ' (' + esc(b.note) + ')' : ''}`)}
+      ${sec('Equipos fuera de servicio o a revisar', R.eq, e => `<b>${esc(e.name)}</b>: ${EQ_ST[e.st][0]}${e.note ? ' (' + esc(e.note) + ')' : ''}`)}
+      ${sec('Caducidades en 60 días', R.cad, x => `<b>${esc(x.n)}</b>: lote ${esc(x.l)}, ${fdate(parseYmd(x.e))}`)}
+      ${sec('Fallos y roturas de los últimos 7 días', R.inc, x => `<b>${esc(targetName(x))}</b>: ${esc(x.kind)} (${fdate(x.ts)})`)}
+      <button class="btn pri wide" data-act="copyRelevo">Copiar resumen para WhatsApp o correo</button>
+      <div id="relevoTxt"></div>
+    </section>`;
+  },
+
+  incidencias(){
+    const L = S.incs.slice().sort((a,b) => b.ts - a.ts);
+    return `<section class="pad">
+      <h1 class="pt">Fallos y roturas</h1>
+      <p class="mut small" style="margin-top:0">Registro para analizar después por material, marca o lote. Sin datos de pacientes.</p>
+      ${can('inc') ? '<button class="btn pri wide" style="margin:0 0 14px" data-act="inc">+ Registrar fallo o rotura</button>' : ''}
+      <div class="list">${L.map(x => `<div class="row"><i class="d r"></i><span class="rt"><b>${esc(targetName(x))}</b><small>${esc(x.kind)} · ${esc(x.mom)} · ${esc(x.cons)}</small><small>${fdate(x.ts)} · ${esc(short(x.u))}${x.lot ? ' · lote/serie ' + esc(x.lot) : ''}${x.prov ? ' · comunicado al proveedor' : ''}${x.aemps ? ' · notificado a AEMPS' : ''}</small>${x.n ? `<small>${esc(x.n)}</small>` : ''}</span></div>`).join('') || '<p class="mut">Sin registros.</p>'}</div>
+    </section>`;
+  },
+
+  informes(){
+    const from = now() - rp*DAY;
+    const M = S.moves.filter(m => m.ts >= from && m.t === 'consumo');
+    const byCat = {}, byItem = {};
+    M.forEach(m => { const it = item(m.i); if(!it) return; byCat[it.cats[0]] = (byCat[it.cats[0]] || 0) - m.q; byItem[m.i] = (byItem[m.i] || 0) - m.q; });
+    const cats = Object.entries(byCat).map(([k,v]) => ({n:catOf(k).n, v, c:catOf(k).c})).sort((a,b) => b.v - a.v);
+    const top = Object.entries(byItem).map(([k,v]) => ({n:nameOf(k), v})).sort((a,b) => b.v - a.v).slice(0, 10);
+    const I2 = S.incs.filter(x => x.ts >= from);
+    const byKind = {}; I2.forEach(x => byKind[x.kind] = (byKind[x.kind] || 0) + 1);
+    const byTarget = {}; I2.forEach(x => { const k = targetName(x); byTarget[k] = (byTarget[k] || 0) + 1; });
+    const kinds = Object.entries(byKind).map(([n,v]) => ({n, v, c:'var(--r)'})).sort((a,b) => b.v - a.v);
+    const targets = Object.entries(byTarget).map(([n,v]) => ({n, v, c:'var(--r)'})).sort((a,b) => b.v - a.v);
+    const eqU = S.eq.filter(e => e.uses).map(e => ({n:e.name, v:e.uses})).sort((a,b) => b.v - a.v);
+    const proc = {}; M.forEach(m => { if(m.k) proc[m.k + '|' + m.ts] = m.k; });
+    const procN = {}; Object.values(proc).forEach(k => procN[k] = (procN[k] || 0) + 1);
+    const procs = Object.entries(procN).map(([n,v]) => ({n, v, c:catOf(S.kits.find(k => k.n === n)?.cats[0]).c})).sort((a,b) => b.v - a.v);
+    const mx = a => Math.max(1, ...a.map(r => r.v));
+    return `<section class="pad">
+      <h1 class="pt">Informes</h1>
+      <div class="seg">${[30,90,365].map(d => `<button class="${rp === d ? 'on' : ''}" data-act="rp" data-d="${d}">${d === 365 ? '12 meses' : d + ' días'}</button>`).join('')}</div>
+      <h2>Unidades consumidas por categoría</h2>${cats.length ? bars(cats, mx(cats)) : '<p class="mut">Sin consumos en el periodo.</p>'}
+      <h2>Procedimientos registrados</h2>${procs.length ? bars(procs, mx(procs)) : '<p class="mut">Sin datos.</p>'}
+      <h2>Material más consumido</h2>${top.length ? bars(top, mx(top)) : '<p class="mut">Sin datos.</p>'}
+      <h2>Fallos y roturas por tipo</h2>${kinds.length ? bars(kinds, mx(kinds)) : '<p class="mut">Sin fallos en el periodo.</p>'}
+      ${targets.length ? `<h2>Fallos y roturas por material</h2>${bars(targets, mx(targets))}` : ''}
+      <h2>Usos acumulados de equipos</h2>${eqU.length ? bars(eqU, mx(eqU)) : '<p class="mut">Sin datos.</p>'}
+      <h2>Exportar</h2>
+      <div class="acts"><button class="btn" data-act="expMoves">Movimientos (CSV)</button><button class="btn" data-act="expInv">Inventario (Excel)</button><button class="btn" data-act="expInc">Fallos y roturas (CSV)</button></div>
+      <div id="expOut"></div>
+    </section>`;
+  },
+
+  importar(){
+    if(!can('cat')) return `<section class="pad"><h1 class="pt">Importar Excel</h1><p class="info">Solo supervisión puede importar datos.</p></section>`;
+    return `<section class="pad">
+      <h1 class="pt">Importar Excel</h1>
+      <p class="mut" style="margin-top:0">Para la carga inicial del catálogo o para traer el Excel de pedidos que ya usáis. Las columnas se emparejan solas por su nombre: revísalas antes de importar.</p>
+      <div class="seg"><button class="${IMP.mode === 'cat' ? 'on' : ''}" data-act="imode" data-m="cat">Catálogo y stock</button><button class="${IMP.mode === 'ped' ? 'on' : ''}" data-act="imode" data-m="ped">Pedidos</button></div>
+      <label class="drop"><input type="file" id="xf" accept=".xlsx,.xls,.csv,.ods"><b>Elegir archivo Excel</b><small class="mut">.xlsx, .xls, .ods o .csv · se lee en este dispositivo</small></label>
+      <div id="imap" style="margin-top:14px">${IMP.rows ? mapHTML() : ''}</div>
+      <button class="btn ghost wide" data-act="tpl">Descargar plantilla de carga inicial</button>
+      <div id="tplOut"></div>
+    </section>`;
+  },
+
+  ajustes(){
+    const off = !navigator.onLine;
+    return `<section class="pad">
+      <h1 class="pt">Usuarios y datos</h1>
+      <h2>Usar la demo como…</h2>
+      <p class="mut small" style="margin-top:-4px">Cambia de usuario para ver qué puede hacer cada perfil.</p>
+      <div class="list">${S.users.map(u => `<button class="row" data-act="setUser" data-id="${u.id}"><i class="d ${u.id === S.me ? 'g' : ''}"></i><span class="rt"><b>${esc(u.name)}</b><small>${ROLES[u.role]}</small></span>${u.id === S.me ? '<span class="st g">En uso</span>' : ''}</button>`).join('')}</div>
+      ${can('cat') ? '<button class="btn ghost wide" data-act="userForm">+ Añadir usuario</button>' : ''}
+      <h2>Permisos</h2>
+      <div class="card small"><ul><li><b>Supervisión</b>: todo, incluido el catálogo, los mínimos, los pedidos y la importación.</li><li><b>Enfermería</b>: consumos, entradas, recuentos, revisión de cajas y equipos, y fallos.</li><li><b>Solo lectura</b>: consulta del stock, por ejemplo para programar.</li></ul></div>
+      <h2>Estado de los datos</h2>
+      <div class="info">${off ? '<b>Sin conexión.</b> ' : ''}En esta demo los datos se guardan solo en este dispositivo. Último cambio: <b>${fdt(S.changed)}</b> (${ago(S.changed)}).<br><br>En la versión definitiva los datos estarán en un servidor compartido: todos ven lo mismo al momento, la app sigue funcionando sin cobertura y sube los cambios al recuperarla, y arriba siempre se ve cuándo fue la última sincronización.</div>
+      <div class="acts" style="margin-top:12px"><button class="btn" data-act="backup">Copia de seguridad</button><label class="btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Restaurar copia<input type="file" id="rf" accept=".json" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="btn warn" data-act="reset">Reiniciar datos de ejemplo</button></div>
+      <div id="bkOut"></div>
+    </section>`;
+  }
+};
+
+function matList(){
+  const q = norm(filt.q);
+  const L = S.items.filter(i => (filt.cat === 'all' || i.cats.includes(filt.cat)) && (!filt.lv || lvl(i) === filt.lv) && (!q || norm(i.name + ' ' + i.sergas + ' ' + i.ref + ' ' + i.prov).includes(q)));
+  return `<p class="mut small" style="margin:4px 0 8px">${L.length} ${L.length === 1 ? 'artículo' : 'artículos'}</p><div class="list">${L.map(rowItem).join('') || '<p class="mut">Nada con este filtro.</p>'}</div>`;
+}
+
+function planHTML(){
+  const need = {};
+  S.kits.forEach(k => {
+    const n = S.plan[k.id] || 0; if(!n) return;
+    k.L.forEach(L => { if(!L.q) return; const o = L.o[L.d || 0]; if(item(o)) need[o] = (need[o] || 0) + L.q*n; });
+  });
+  const rows = Object.entries(need).map(([id,q]) => {
+    const it = item(id), after = it.stock - q;
+    const k = after < 0 ? 'r' : after < it.min ? 'a' : 'g';
+    return {it, q, after, k};
+  }).sort((a,b) => ({r:0,a:1,g:2}[a.k] - {r:0,a:1,g:2}[b.k]) || a.after - b.after);
+  if(!rows.length) return '<p class="mut">Indica algún procedimiento.</p>';
+  const bad = rows.filter(r => r.k !== 'g' && !pend(r.it.id));
+  return `<div class="list">${rows.map(r => `<button class="row" data-act="item" data-id="${r.it.id}"><i class="d ${r.k}"></i><span class="rt"><b>${esc(r.it.name)}</b><small>Hacen falta ${r.q} · hay ${r.it.stock}${pend(r.it.id) ? ' · pedido en curso: ' + pend(r.it.id).q : ''}</small></span><span class="st ${r.k}">${r.k === 'r' ? 'Faltan ' + (-r.after) : r.k === 'a' ? 'Queda bajo mínimo' : 'Suficiente'}</span></button>`).join('')}</div>
+  ${bad.length && can('order') ? `<button class="btn pri wide" data-act="planOrder">Marcar como pedido lo que falta (${bad.length})</button>` : ''}`;
+}
+
+function relevoData(){
+  const cad = [];
+  S.items.forEach(i => i.lots.forEach(l => { if(l.e && daysTo(l.e) <= 60) cad.push({n:i.name, l:l.l, e:l.e}); }));
+  return {
+    low: S.items.filter(i => lvl(i) === 'r' && !pend(i.id)),
+    ped: S.orders.filter(o => o.st === 'pend'),
+    box: S.boxes.filter(b => b.st !== 'completa'),
+    eq: S.eq.filter(e => e.st !== 'ok'),
+    cad: cad.sort((a,b) => a.e.localeCompare(b.e)),
+    inc: S.incs.filter(x => x.ts >= now() - 7*DAY)
+  };
+}
+function targetName(x){
+  if(x.tt === 'item') return item(x.ti)?.name || 'Material eliminado';
+  if(x.tt === 'eq') return equip(x.ti)?.name || 'Equipo eliminado';
+  const b = S.boxes.find(b => b.id === x.ti); return b ? 'Caja ' + b.code : 'Caja eliminada';
+}
+
+/* ================== Hojas (ventanas) ================== */
+function sheet(html, mount){
+  $('#shc').innerHTML = html;
+  $('#ov').hidden = false;
+  document.body.classList.add('lock');
+  $('.sheet').scrollTop = 0;
+  if(mount) mount();
+}
+function closeSheet(){ $('#ov').hidden = true; document.body.classList.remove('lock'); }
+let toastT = null;
+function toast(msg, undo){
+  $('#toastT').textContent = msg;
+  $('#toastU').hidden = !undo;
+  $('#toast').hidden = false;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { $('#toast').hidden = true; }, undo ? 7000 : 3500);
+}
+function confirmBox(msg, yes, fn){
+  sheet(`<h2>¿Seguro?</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="cy">${esc(yes)}</button></div>`, () => { $('#cy').onclick = () => { closeSheet(); fn(); }; });
+}
+const onSubmit = fn => { $('#f').onsubmit = e => { e.preventDefault(); fn(); }; };
+const val = id => ($('#' + id)?.value ?? '').trim();
+const num = id => parseInt(val(id), 10);
+
+function itemSheet(id){
+  const i = item(id); if(!i) return;
+  const l = lvl(i), p = pend(id), lt = leadTime(id);
+  const mv = S.moves.filter(m => m.i === id).slice(-8).reverse();
+  const incN = S.incs.filter(x => x.tt === 'item' && x.ti === id).length;
+  sheet(`<div class="chips" style="margin:0 44px 6px 0">${i.cats.map(catChip).join('')}${i.owner === 'deposito' ? '<span class="ct" style="--k:#64748b">En depósito</span>' : ''}</div>
+    <h2>${esc(i.name)}</h2>
+    <div class="big ${l}"><b>${i.stock}</b><span>${LVL[l]}<br>mínimo ${i.min} · óptimo ${i.opt}</span></div>
+    ${p ? `<p class="tag">Pedido en curso: ${p.q} ud, ${ago(p.ts)} (${esc(short(p.u))})</p>` : ''}
+    <div class="acts">
+      ${can('move') ? `<button class="btn pri" data-act="mv" data-t="consumo" data-id="${id}">Consumo</button><button class="btn" data-act="mv" data-t="entrada" data-id="${id}">Entrada</button><button class="btn" data-act="mv" data-t="ajuste" data-id="${id}">Recuento</button>` : ''}
+      ${can('order') && !p ? `<button class="btn" data-act="order" data-id="${id}">Pedir</button>` : ''}
+      ${can('inc') ? `<button class="btn warn" data-act="inc" data-tt="item" data-ti="${id}">Fallo o rotura</button>` : ''}
+    </div>
+    <dl class="kv">
+      <div><dt>Código SERGAS</dt><dd>${esc(i.sergas) || '—'}</dd></div>
+      <div><dt>Referencia</dt><dd>${esc(i.ref) || '—'}</dd></div>
+      <div><dt>Proveedor</dt><dd>${esc(i.prov) || '—'}</dd></div>
+      <div><dt>Ubicación</dt><dd>${esc(i.loc) || '—'}</dd></div>
+      <div><dt>Último movimiento</dt><dd>${ago(i.lastMove)}</dd></div>
+      <div><dt>Último recuento</dt><dd>${ago(i.lastCount)}</dd></div>
+      <div><dt>Plazo medio de entrega</dt><dd>${lt === null ? 'sin datos' : lt + ' días'}</dd></div>
+      <div><dt>Fallos registrados</dt><dd>${incN}</dd></div>
+    </dl>
+    ${i.exp ? `<h3>Lotes y caducidad</h3>${i.lots.length ? `<table class="tb"><tr><th>Lote</th><th>Caduca</th><th class="n">Ud</th></tr>${i.lots.map(x => { const d = x.e ? daysTo(x.e) : null; return `<tr><td>${esc(x.l)}</td><td class="${d !== null && d <= 60 ? 'cr' : ''}">${x.e ? fdate(parseYmd(x.e)) + (d !== null && d <= 60 ? ` (${d < 0 ? 'caducado' : d + ' días'})` : '') : '—'}</td><td class="n">${x.q}</td></tr>`; }).join('')}</table>` : '<p class="mut">Sin lotes registrados.</p>'}` : ''}
+    <h3>Últimos movimientos</h3>
+    ${mv.length ? `<div class="mvl">${mv.map(m => mvRow(m)).join('')}</div>` : '<p class="mut">Sin movimientos.</p>'}
+    ${can('cat') ? `<button class="btn ghost wide" data-act="itemForm" data-id="${id}">Editar ficha</button>` : ''}`);
+}
+
+function mvSheet(t, id){
+  const i = item(id), p = pend(id);
+  const T = {consumo:'Registrar consumo', entrada:'Registrar entrada', ajuste:'Recuento del stock real'}[t];
+  const q0 = t === 'ajuste' ? i.stock : t === 'entrada' && p ? p.q : 1;
+  sheet(`<h2>${T}</h2><p class="mut" style="margin:0">${esc(i.name)} · ahora hay ${i.stock}</p>
+    <form id="f" class="form">
+      <label>${t === 'ajuste' ? 'Unidades que hay realmente' : 'Cantidad'}${stp('fq', q0)}</label>
+      ${t === 'entrada' && i.exp ? '<label>Lote<input id="fl" autocomplete="off"></label><label>Fecha de caducidad<input id="fe" type="date"></label>' : ''}
+      ${t === 'entrada' && p ? `<label class="chk"><input id="fo" type="checkbox" checked> Es el pedido en curso (${p.q} ud, ${ago(p.ts)})</label>` : ''}
+      <label>Nota (opcional)<input id="fn" maxlength="120" placeholder="Sin datos de pacientes" autocomplete="off"></label>
+      <button class="btn pri wide">Guardar</button>
+    </form>`, () => onSubmit(() => {
+      const q = num('fq');
+      if(isNaN(q) || q < 0 || (t !== 'ajuste' && q === 0)) return toast('Indica una cantidad');
+      if(t === 'entrada' && i.exp && !val('fe')) return toast('Indica la fecha de caducidad');
+      snap();
+      const before = lvl(i);
+      move(t, id, q, {lot:val('fl') || (i.exp ? 'S/L' : ''), exp:val('fe'), n:val('fn')});
+      if($('#fo')?.checked && p){ p.st = 'rec'; p.rts = now(); p.rq = q; }
+      save(); closeSheet(); render();
+      toast(`${MV[t]} guardado · quedan ${i.stock}${lvl(i) === 'r' && before !== 'r' ? ' · ¡bajo mínimos!' : ''}`, true);
+    }));
+}
+
+function orderSheet(id){
+  const i = item(id);
+  sheet(`<h2>Pedir</h2><p class="mut" style="margin:0">${esc(i.name)} · hay ${i.stock}, óptimo ${i.opt}${i.owner === 'deposito' ? '<br>Material en depósito: es una reposición al proveedor.' : ''}</p>
+    <form id="f" class="form">
+      <label>Cantidad${stp('fq', Math.max(i.opt - i.stock, 1))}</label>
+      <label>Nota (opcional)<input id="fn" maxlength="120" placeholder="Nº de pedido, persona de contacto…" autocomplete="off"></label>
+      <button class="btn pri wide">Marcar como pedido</button>
+    </form>`, () => onSubmit(() => {
+      const q = num('fq'); if(!(q > 0)) return toast('Indica una cantidad');
+      snap(); S.orders.push({id:uid(), i:id, q, ts:now(), u:S.me, st:'pend', n:val('fn')});
+      save(); closeSheet(); render(); toast('Pedido anotado', true);
+    }));
+}
+
+function kitSheet(id){
+  const k = S.kits.find(x => x.id === id);
+  const stTxt = o => { const it = item(o); if(it) return ` (quedan ${it.stock})`; const e = equip(o); return e ? ` (${EQ_ST[e.st][0].toLowerCase()})` : ''; };
+  sheet(`<h2>${esc(k.n)}</h2><p class="mut" style="margin:0">Ajusta solo lo que haya cambiado respecto a lo habitual.</p>
+    <form id="f" class="form">
+      ${k.L.map((L,j) => { const d = L.o[L.d || 0]; return `<div class="kl"><span class="kn">${esc(L.l)}</span>${L.o.length > 1 ? `<select id="ko${j}" aria-label="${esc(L.l)}">${L.o.map((o,x) => `<option value="${o}" ${x === (L.d || 0) ? 'selected' : ''}>${esc(nameOf(o))}${stTxt(o)}</option>`).join('')}</select>` : `<span class="ko1">${esc(nameOf(d))}${stTxt(d)}<input type="hidden" id="ko${j}" value="${d}"></span>`}${stp('kq' + j, L.q)}</div>`; }).join('')}
+      <label>¿Cuántos procedimientos iguales?${stp('kn', 1)}</label>
+      <button class="btn pri wide">Registrar</button>
+    </form>`, () => onSubmit(() => {
+      const n = num('kn'); if(!(n > 0)) return toast('Indica cuántos procedimientos');
+      snap();
+      const lowBefore = new Set(S.items.filter(i => lvl(i) === 'r').map(i => i.id));
+      let c = 0;
+      k.L.forEach((L,j) => {
+        const o = val('ko' + j), q = (num('kq' + j) || 0) * n; if(!q) return;
+        if(item(o)){ move('consumo', o, q, {k:k.n}); c++; }
+        else if(equip(o)){ const e = equip(o); e.uses = (e.uses || 0) + q; e.last = now(); c++; }
+      });
+      if(!c){ UNDO = null; return toast('No hay nada que registrar'); }
+      const newLow = S.items.filter(i => lvl(i) === 'r' && !lowBefore.has(i.id));
+      save(); closeSheet(); render();
+      toast(`Registrado: ${k.n}${n > 1 ? ' ×' + n : ''}${newLow.length ? ` · ${newLow.length} ${newLow.length === 1 ? 'artículo queda' : 'artículos quedan'} bajo mínimos` : ''}`, true);
+    }));
+}
+
+function boxSheet(id){
+  const b = S.boxes.find(x => x.id === id);
+  sheet(`<h2>Caja ${esc(b.code)}</h2><p class="mut" style="margin:0">${esc(b.name)} · revisada ${ago(b.chk)}${b.by ? ' por ' + esc(b.by) : ''}</p>
+    <h3>Lo que la distingue</h3><div class="card"><ul>${b.def.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
+    ${can('box') ? `<form id="f" class="form">
+      <div class="radios" role="radiogroup" aria-label="Estado">${Object.entries(BOX_ST).map(([k,[t]]) => `<label><input type="radio" name="bst" value="${k}" ${b.st === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+      <label>Qué falta o qué pasa (opcional)<input id="fn" value="${esc(b.note)}" maxlength="140" autocomplete="off"></label>
+      ${can('cat') ? `<label>Contenido que la distingue (una línea por elemento)<textarea id="fd" rows="4">${esc(b.def.join('\n'))}</textarea></label>` : ''}
+      <div class="acts"><button class="btn pri">Guardar revisión</button>${can('inc') ? `<button type="button" class="btn warn" data-act="inc" data-tt="box" data-ti="${id}">Fallo o rotura</button>` : ''}</div>
+    </form>` : ''}`, () => { if(!$('#f')) return; onSubmit(() => {
+      snap();
+      b.st = $('input[name=bst]:checked')?.value || b.st;
+      b.note = val('fn'); b.chk = now(); b.by = short(S.me);
+      if($('#fd')) b.def = val('fd').split('\n').map(s => s.trim()).filter(Boolean);
+      save(); closeSheet(); render(); toast(`Caja ${b.code}: ${BOX_ST[b.st][0].toLowerCase()}`, true);
+    }); });
+}
+
+function boxForm(){
+  sheet(`<h2>Añadir caja</h2><form id="f" class="form">
+    <label>Código (p. ej. RTU-4)<input id="fc" required autocomplete="off"></label>
+    <label>Nombre<input id="fnm" required autocomplete="off"></label>
+    <label>Categoría<select id="fk">${CATS.map(c => `<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select></label>
+    <label>Contenido que la distingue (una línea por elemento)<textarea id="fd" rows="4" placeholder="Vaina 26 Fr&#10;Óptica 30°"></textarea></label>
+    <button class="btn pri wide">Añadir</button></form>`, () => onSubmit(() => {
+      if(!val('fc') || !val('fnm')) return toast('Falta el código o el nombre');
+      snap(); S.boxes.push({id:'b' + uid(), code:val('fc').toUpperCase(), name:val('fnm'), cats:[val('fk')], def:val('fd').split('\n').map(s => s.trim()).filter(Boolean), st:'completa', chk:now(), by:short(S.me), note:''});
+      save(); closeSheet(); render(); toast('Caja añadida', true);
+    }));
+}
+
+function eqSheet(id){
+  const e = equip(id);
+  sheet(`<h2>${esc(e.name)}</h2><p class="mut" style="margin:0">Serie ${esc(e.serial)} · ${e.uses || 0} usos${e.st === 'repar' && e.since ? ' · en reparación ' + ago(e.since) : ''}</p>
+    ${can('eq') ? `<form id="f" class="form">
+      <div class="radios" role="radiogroup" aria-label="Estado">${Object.entries(EQ_ST).map(([k,[t]]) => `<label><input type="radio" name="est" value="${k}" ${e.st === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+      <label>Nota (opcional)<input id="fn" value="${esc(e.note)}" maxlength="140" autocomplete="off"></label>
+      <div class="acts"><button class="btn pri">Guardar</button><button type="button" class="btn" data-act="eqUse" data-id="${id}">+1 uso</button>${can('inc') ? `<button type="button" class="btn warn" data-act="inc" data-tt="eq" data-ti="${id}">Fallo o rotura</button>` : ''}</div>
+    </form>` : ''}`, () => { if(!$('#f')) return; onSubmit(() => {
+      snap();
+      const ns = $('input[name=est]:checked')?.value || e.st;
+      if(ns === 'repar' && e.st !== 'repar') e.since = now();
+      if(ns !== 'repar') e.since = 0;
+      e.st = ns; e.note = val('fn');
+      save(); closeSheet(); render(); toast(`${e.name}: ${EQ_ST[e.st][0].toLowerCase()}`, true);
+    }); });
+}
+
+function eqForm(){
+  sheet(`<h2>Añadir equipo</h2><form id="f" class="form">
+    <label>Nombre<input id="fnm" autocomplete="off" placeholder="Ureteroscopio flexible nº 3"></label>
+    <label>Número de serie<input id="fs" autocomplete="off"></label>
+    <label>Categoría<select id="fk">${CATS.map(c => `<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select></label>
+    <button class="btn pri wide">Añadir</button></form>`, () => onSubmit(() => {
+      if(!val('fnm')) return toast('Falta el nombre');
+      snap(); S.eq.push({id:'e' + uid(), name:val('fnm'), serial:val('fs'), cats:[val('fk')], st:'ok', uses:0, since:0, note:''});
+      save(); closeSheet(); render(); toast('Equipo añadido', true);
+    }));
+}
+
+function incSheet(tt, ti){
+  const opt = (arr) => arr.map(x => `<option>${esc(x)}</option>`).join('');
+  const sel = `<select id="ft"><optgroup label="Material">${S.items.map(i => `<option value="item:${i.id}" ${tt === 'item' && ti === i.id ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}</optgroup><optgroup label="Equipos">${S.eq.map(e => `<option value="eq:${e.id}" ${tt === 'eq' && ti === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</optgroup><optgroup label="Cajas">${S.boxes.map(b => `<option value="box:${b.id}" ${tt === 'box' && ti === b.id ? 'selected' : ''}>Caja ${esc(b.code)}</option>`).join('')}</optgroup></select>`;
+  sheet(`<h2>Fallo o rotura</h2><form id="f" class="form">
+    <label>Qué ha fallado${sel}</label>
+    <label>Tipo de fallo<select id="fk">${opt(INC_KIND)}</select></label>
+    <label>Cuándo<select id="fm">${opt(INC_MOM)}</select></label>
+    <label>Consecuencia<select id="fc">${opt(INC_CONS)}</select></label>
+    <label>Lote o número de serie<input id="fl" autocomplete="off"></label>
+    <label class="chk"><input id="fr" type="checkbox" checked> Retirar una unidad del stock (si es material fungible)</label>
+    <label class="chk"><input id="fp" type="checkbox"> Comunicado al proveedor</label>
+    <label class="chk"><input id="fa" type="checkbox"> Notificado a la AEMPS (vigilancia de productos sanitarios)</label>
+    <label>Descripción breve<input id="fn" maxlength="160" autocomplete="off"></label>
+    <p class="warnbox">No escribas nombres, números de historia ni otros datos de pacientes.</p>
+    <button class="btn pri wide">Registrar</button></form>`, () => onSubmit(() => {
+      const note = val('fn');
+      if(/\b\d{6,}\b|\bnhc\b|historia cl/i.test(note)) return toast('Parece un dato de paciente: quítalo de la descripción');
+      const [t2, id2] = val('ft').split(':');
+      snap();
+      S.incs.push({id:uid(), ts:now(), u:S.me, tt:t2, ti:id2, kind:val('fk'), mom:val('fm'), cons:val('fc'), lot:val('fl'), prov:$('#fp').checked, aemps:$('#fa').checked, n:note});
+      if(t2 === 'item' && $('#fr').checked && item(id2).stock > 0) move('rotura', id2, 1, {n:val('fk')});
+      save(); closeSheet(); render(); toast('Fallo registrado', true);
+    }));
+}
+
+function itemForm(id){
+  const i = id ? item(id) : {name:'', cats:[filt.cat !== 'all' ? filt.cat : 'lit'], sergas:'', ref:'', prov:'', loc:'', stock:0, min:1, opt:4, owner:'propio', exp:false};
+  sheet(`<h2>${id ? 'Editar ficha' : 'Material nuevo'}</h2><form id="f" class="form">
+    <label>Descripción<input id="fnm" value="${esc(i.name)}" autocomplete="off" placeholder="Vaina de acceso ureteral 10/12 Fr · 36 cm"></label>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:14px;font-weight:600;margin-bottom:6px">Categorías</legend><div class="chips" style="margin:0">${CATS.map(c => `<label class="chip" style="font-weight:500"><input type="checkbox" name="fcat" value="${c.id}" ${i.cats.includes(c.id) ? 'checked' : ''}> ${esc(c.n)}</label>`).join('')}</div></fieldset>
+    <label>Código SERGAS<input id="fs" value="${esc(i.sergas)}" inputmode="numeric" autocomplete="off"></label>
+    <label>Referencia del fabricante<input id="fr" value="${esc(i.ref)}" autocomplete="off"></label>
+    <label>Proveedor<input id="fp" value="${esc(i.prov)}" autocomplete="off"></label>
+    <label>Ubicación<input id="fl" value="${esc(i.loc)}" autocomplete="off" placeholder="Armario L · balda 2"></label>
+    ${id ? '' : `<label>Stock actual${stp('fst', i.stock)}</label>`}
+    <label>Stock mínimo (por debajo, semáforo rojo)${stp('fmin', i.min)}</label>
+    <label>Stock óptimo (hasta dónde se repone)${stp('fopt', i.opt)}</label>
+    <label>Propiedad<select id="fo"><option value="propio" ${i.owner === 'propio' ? 'selected' : ''}>Propio del hospital</option><option value="deposito" ${i.owner === 'deposito' ? 'selected' : ''}>En depósito del proveedor</option></select></label>
+    <label class="chk"><input id="fe" type="checkbox" ${i.exp ? 'checked' : ''}> Controlar lotes y caducidad</label>
+    <button class="btn pri wide">Guardar</button></form>`, () => onSubmit(() => {
+      if(!val('fnm')) return toast('Falta la descripción');
+      const cats = $$('input[name=fcat]:checked').map(x => x.value);
+      if(!cats.length) return toast('Elige al menos una categoría');
+      snap();
+      const it = id ? item(id) : {id:'x' + uid(), stock:Math.max(0, num('fst') || 0), lots:[], lastMove:now(), lastCount:now()};
+      Object.assign(it, {name:val('fnm'), cats, sergas:val('fs'), ref:val('fr'), prov:val('fp'), loc:val('fl'), min:Math.max(0, num('fmin') || 0), opt:Math.max(0, num('fopt') || 0), owner:val('fo'), exp:$('#fe').checked});
+      if(it.opt < it.min) it.opt = it.min;
+      if(!id) S.items.push(it);
+      save(); closeSheet(); render(); toast(id ? 'Ficha guardada' : 'Material dado de alta', true);
+    }));
+}
+
+function userForm(){
+  sheet(`<h2>Añadir usuario</h2><form id="f" class="form">
+    <label>Nombre y puesto<input id="fnm" autocomplete="off" placeholder="Nombre · enfermera"></label>
+    <label>Perfil<select id="fr">${Object.entries(ROLES).map(([k,v]) => `<option value="${k}" ${k === 'enf' ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <p class="mut small" style="margin:0">En la versión definitiva cada persona entrará con su propio acceso.</p>
+    <button class="btn pri wide">Añadir</button></form>`, () => onSubmit(() => {
+      if(!val('fnm')) return toast('Falta el nombre');
+      snap(); S.users.push({id:'u' + uid(), name:val('fnm'), role:val('fr')});
+      save(); closeSheet(); render(); toast('Usuario añadido', true);
+    }));
+}
+
+/* ================== Exportar / descargar ================== */
+let DL = null;
+try { window.claude?.use?.('downloads')?.then(x => { DL = x; }).catch(() => {}); } catch(e){}
+async function saveFile(name, blob, outId, text){
+  if(DL){
+    try { await DL.save({filename:name, data:blob}); return toast('Archivo preparado: ' + name); }
+    catch(e){
+      try { await DL.save({filename:name, data:new Uint8Array(await blob.arrayBuffer())}); return toast('Archivo preparado: ' + name); } catch(e2){}
+    }
+  }
+  if(!window.claude){
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return toast('Descargando ' + name);
+  }
+  const out = outId && $('#' + outId);
+  if(out && text){ out.innerHTML = `<p class="mut small">La descarga no está disponible en esta vista. Copia el contenido:</p><textarea readonly rows="6" style="width:100%;font-size:13px">${esc(text)}</textarea>`; }
+  else toast('La descarga no está disponible en esta vista');
+}
+const csv = rows => '\ufeff' + rows.map(r => r.map(v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\n');
+let XP = null;
+function needXLSX(){
+  return XP || (XP = new Promise((res, rej) => {
+    if(window.XLSX) return res(window.XLSX);
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => res(window.XLSX);
+    s.onerror = () => { XP = null; rej(new Error('No se pudo cargar el lector de Excel (¿sin conexión?)')); };
+    document.head.appendChild(s);
+  }));
+}
+const TPL_HEAD = ['Descripción','Código SERGAS','Referencia','Proveedor','Categoría','Ubicación','Stock actual','Stock mínimo','Stock óptimo','Propio / Depósito','Lote','Caducidad'];
+
+/* ================== Importación ================== */
+const FIELDS = {
+  cat: [['name','Descripción *',['descrip','articulo','material','nombre','producto','denominac']],['sergas','Código SERGAS',['sergas','codigo','cod.','cod ','cod_']],['ref','Referencia',['ref']],['prov','Proveedor',['proveed','marca','casa comercial']],['cat','Categoría',['categ','familia','grupo','tipo','seccion']],['size','Talla / calibre',['talla','calibre','medida','tamano']],['loc','Ubicación',['ubic','armario','estante','lugar']],['stock','Stock actual',['stock actual','existenc','stock','hay','unidades']],['min','Stock mínimo',['minim','min.','min ']],['opt','Stock óptimo',['optim','maxim','max.','reposic']],['owner','Propio / Depósito',['deposito','propiedad','propio']],['lot','Lote',['lote']],['exp','Caducidad',['caduc','vencim']]],
+  ped: [['name','Descripción *',['descrip','articulo','material','nombre','producto','denominac']],['sergas','Código SERGAS',['sergas','codigo','cod.','cod ','cod_']],['qty','Cantidad pedida *',['cantidad','unidades','uds','pedid','cant']],['date','Fecha del pedido',['fecha ped','fecha']],['status','Estado / recibido',['estado','recib','entreg','llegad']],['rdate','Fecha de recepción',['fecha rec','fecha lleg','fecha entr']],['prov','Proveedor',['proveed','marca']]]
+};
+function guessMap(head, mode){
+  const H = head.map(norm), map = {}, taken = new Set();
+  FIELDS[mode].forEach(([f,,keys]) => {
+    for(const k of keys){
+      const j = H.findIndex((h,x) => !taken.has(x) && h && h.includes(k));
+      if(j >= 0){ map[f] = j; taken.add(j); return; }
+    }
+    map[f] = -1;
+  });
+  return map;
+}
+function readMap(){ const m = {}; $$('#imap select[data-f]').forEach(s => m[s.dataset.f] = parseInt(s.value, 10)); return m; }
+function mapHTML(){
+  const m = IMP.map, head = IMP.head, F = FIELDS[IMP.mode];
+  const data = IMP.rows.slice(IMP.hi + 1).filter(r => r.some(c => String(c).trim() !== ''));
+  const pv = data.slice(0, 5);
+  const cell = v => v instanceof Date ? fdate(v.getTime()) : esc(v);
+  return `<div class="card">
+    <h3>${esc(IMP.file)}${IMP.sheets.length > 1 ? '' : ''}</h3>
+    ${IMP.sheets.length > 1 ? `<label class="map" style="margin-bottom:10px"><span>Hoja</span><select id="xsheet">${IMP.sheets.map(s => `<option ${s === IMP.sheet ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>` : ''}
+    <p class="mut small" style="margin-top:0">${data.length} filas con datos. Empareja cada dato con su columna del Excel:</p>
+    <div class="map">${F.map(([f,lab]) => `<span>${esc(lab)}</span><select data-f="${f}"><option value="-1">— no usar —</option>${head.map((h,j) => `<option value="${j}" ${m[f] === j ? 'selected' : ''}>${esc(h || 'Columna ' + (j+1))}</option>`).join('')}</select>`).join('')}</div>
+    <h3 style="margin-top:14px">Vista previa</h3>
+    <div class="scroll"><table class="tb"><tr>${F.filter(([f]) => m[f] >= 0).map(([,lab]) => `<th>${esc(lab.replace(' *',''))}</th>`).join('')}</tr>${pv.map(r => `<tr>${F.filter(([f]) => m[f] >= 0).map(([f]) => `<td>${cell(r[m[f]])}</td>`).join('')}</tr>`).join('')}</table></div>
+    <button class="btn pri wide" data-act="doImport">Importar ${data.length} filas</button>
+  </div>`;
+}
+async function readFile(file){
+  $('#imap').innerHTML = '<p class="mut">Leyendo el archivo…</p>';
+  try {
+    const X = await needXLSX();
+    const wb = X.read(await file.arrayBuffer(), {type:'array', cellDates:true});
+    IMP.wb = wb; IMP.file = file.name; IMP.sheets = wb.SheetNames;
+    useSheet(wb.SheetNames[0]);
+  } catch(e){ $('#imap').innerHTML = `<p class="warnbox">${esc(e.message || 'No se pudo leer el archivo')}</p>`; }
+}
+function useSheet(name){
+  const X = window.XLSX;
+  IMP.sheet = name;
+  IMP.rows = X.utils.sheet_to_json(IMP.wb.Sheets[name], {header:1, defval:'', raw:true});
+  IMP.hi = Math.max(0, IMP.rows.findIndex(r => r.filter(c => String(c).trim() !== '').length >= 2));
+  IMP.head = (IMP.rows[IMP.hi] || []).map(h => String(h).trim());
+  IMP.map = guessMap(IMP.head, IMP.mode);
+  $('#imap').innerHTML = mapHTML();
+}
+function toTs(v){
+  if(v instanceof Date) return v.getTime();
+  if(typeof v === 'number' && v > 20000 && v < 80000) return Math.round((v - 25569) * DAY);
+  const s = String(v || '').trim(); if(!s) return 0;
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if(m){ const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, +m[2]-1, +m[1]).getTime(); }
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return new Date(+m[1], +m[2]-1, +m[3]).getTime();
+  return 0;
+}
+function guessCat(s){
+  const n = norm(s);
+  if(!n) return 'otr';
+  const R = [['lit',['litia','endouro','ureteros','urs','calcul']],['rtu',['rtu','resecc']],['enu',['enucl','holep','thulep','laser prost']],['lap',['lapar']],['sp',['suelo','malla','incont','prolap']],['cma',['cma','circunc','ambulat']],['and',['andro','protesis']]];
+  for(const [k,keys] of R) if(keys.some(x => n.includes(x))) return k;
+  const c = CATS.find(c => norm(c.n) === n); return c ? c.id : 'otr';
+}
+const toNum = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : Math.round(n); };
+function findItem(code, name){
+  if(code){ const it = S.items.find(i => i.sergas && norm(i.sergas) === norm(code)); if(it) return it; }
+  return name ? S.items.find(i => norm(i.name) === norm(name)) : null;
+}
+function doImport(){
+  const m = readMap();
+  if(m.name < 0 && m.sergas < 0) return toast('Empareja al menos la descripción o el código');
+  if(IMP.mode === 'ped' && m.qty < 0) return toast('Empareja la cantidad pedida');
+  const g = (r, f) => m[f] >= 0 ? r[m[f]] : '';
+  const data = IMP.rows.slice(IMP.hi + 1).filter(r => r.some(c => String(c).trim() !== ''));
+  snap();
+  let nNew = 0, nUpd = 0, nSkip = 0, nOrd = 0;
+  data.forEach(r => {
+    let name = String(g(r,'name') ?? '').trim();
+    const code = String(g(r,'sergas') ?? '').trim();
+    if(IMP.mode === 'cat'){
+      const size = String(g(r,'size') ?? '').trim();
+      if(size && name && !norm(name).includes(norm(size))) name += ' · ' + size;
+      if(!name && !code){ nSkip++; return; }
+      let it = findItem(code, name);
+      if(!it){ it = {id:'x' + uid(), name:name || 'Código ' + code, cats:[guessCat(g(r,'cat'))], sergas:code, ref:'', prov:'', loc:'', stock:0, min:0, opt:0, owner:'propio', exp:false, lots:[], lastMove:now(), lastCount:now()}; S.items.push(it); nNew++; }
+      else nUpd++;
+      if(name) it.name = name;
+      if(code) it.sergas = code;
+      ['ref','prov','loc'].forEach(f => { const v = String(g(r,f) ?? '').trim(); if(v) it[f] = v; });
+      if(m.cat >= 0 && String(g(r,'cat')).trim()) it.cats = [guessCat(g(r,'cat'))];
+      const st = toNum(g(r,'stock')), mi = toNum(g(r,'min')), op = toNum(g(r,'opt'));
+      if(st !== null){ it.stock = Math.max(0, st); it.lastCount = now(); }
+      if(mi !== null) it.min = Math.max(0, mi);
+      if(op !== null) it.opt = Math.max(0, op);
+      if(it.opt < it.min) it.opt = it.min;
+      if(m.owner >= 0){ const o = norm(g(r,'owner')); if(o) it.owner = o.includes('depos') ? 'deposito' : 'propio'; }
+      const ex = toTs(g(r,'exp')), lot = String(g(r,'lot') ?? '').trim();
+      if(ex){ it.exp = true; const e = ymd(new Date(ex)); const L = it.lots.find(l => l.l === (lot || 'S/L')); if(L) L.e = e; else it.lots.push({l:lot || 'S/L', e, q:it.stock}); }
+    } else {
+      const q = toNum(g(r,'qty'));
+      if((!name && !code) || !q){ nSkip++; return; }
+      let it = findItem(code, name);
+      if(!it){ it = {id:'x' + uid(), name:name || 'Código ' + code, cats:['otr'], sergas:code, ref:'', prov:String(g(r,'prov') ?? '').trim(), loc:'', stock:0, min:0, opt:0, owner:'propio', exp:false, lots:[], lastMove:0, lastCount:0}; S.items.push(it); nNew++; }
+      const ts = toTs(g(r,'date')) || now();
+      const sv = norm(g(r,'status')), rts = toTs(g(r,'rdate'));
+      const rec = !!rts || /recib|entreg|llego|si\b|^s$|complet|servid/.test(sv);
+      S.orders.push(rec ? {id:uid(), i:it.id, q, ts, u:S.me, st:'rec', rts:rts || ts, rq:q, n:'Importado'} : {id:uid(), i:it.id, q, ts, u:S.me, st:'pend', n:'Importado'});
+      nOrd++;
+    }
+  });
+  save();
+  const msg = IMP.mode === 'cat' ? `${nNew} artículos nuevos, ${nUpd} actualizados${nSkip ? ', ' + nSkip + ' filas sin datos' : ''}` : `${nOrd} pedidos importados${nNew ? ', ' + nNew + ' artículos nuevos sin clasificar' : ''}${nSkip ? ', ' + nSkip + ' filas ignoradas' : ''}`;
+  IMP = {mode:IMP.mode};
+  render();
+  $('#imap').innerHTML = `<div class="info"><b>Importación hecha.</b> ${esc(msg)}. ${nNew ? 'Revisa en Material los artículos nuevos para ajustar categoría y mínimos.' : ''}</div>`;
+  toast('Importación terminada', true);
+}
+
+/* ================== Acciones ================== */
+function go(h){ if(location.hash === h) route(); else location.hash = h; }
+function openRef(ref){
+  const [k, id] = ref.split(':');
+  if(k === 'item') itemSheet(id); else if(k === 'box') boxSheet(id); else if(k === 'eq') eqSheet(id);
+}
+function relevoText(){
+  const R = relevoData(), L = [`UroStock · Relevo ${fdt(now())}`];
+  const add = (t, arr, f) => { L.push('', `${t} (${arr.length})`); arr.forEach(x => L.push('- ' + f(x))); if(!arr.length) L.push('- Nada'); };
+  add('BAJO MÍNIMOS SIN PEDIR', R.low, i => `${i.name}: quedan ${i.stock} (mín. ${i.min})`);
+  add('PEDIDOS EN CURSO', R.ped, o => `${nameOf(o.i)}: ${o.q} ud, pedido el ${fdate(o.ts)}`);
+  add('CAJAS NO DISPONIBLES', R.box, b => `${b.code}: ${BOX_ST[b.st][0]}${b.note ? ' (' + b.note + ')' : ''}`);
+  add('EQUIPOS FUERA DE SERVICIO O A REVISAR', R.eq, e => `${e.name}: ${EQ_ST[e.st][0]}${e.note ? ' (' + e.note + ')' : ''}`);
+  add('CADUCIDADES EN 60 DÍAS', R.cad, x => `${x.n}, lote ${x.l}: ${fdate(parseYmd(x.e))}`);
+  add('FALLOS Y ROTURAS (7 DÍAS)', R.inc, x => `${targetName(x)}: ${x.kind}`);
+  return L.join('\n');
+}
+function orderMany(list){
+  snap();
+  list.forEach(([id,q]) => S.orders.push({id:uid(), i:id, q, ts:now(), u:S.me, st:'pend', n:''}));
+  save(); render(); toast(`${list.length} pedidos anotados`, true);
+}
+
+const ACT = {
+  close: () => closeSheet(),
+  go: d => { closeSheet(); if(d.go.startsWith('#')) go(d.go); else openRef(d.go); },
+  flt: d => { filt = {cat:d.cat || 'all', q:'', lv:d.lv || ''}; go('#material'); },
+  cat: d => { filt.cat = d.cat; render(); },
+  lv: d => { filt.lv = filt.lv === d.lv ? '' : d.lv; render(); },
+  item: d => itemSheet(d.id),
+  q: d => {
+    const it = item(d.id);
+    if(+d.d > 0 && it.exp) return mvSheet('entrada', d.id);
+    if(+d.d < 0 && it.stock <= 0) return toast('No queda stock de este artículo');
+    snap(); const before = lvl(it);
+    move(+d.d > 0 ? 'entrada' : 'consumo', d.id, 1);
+    save(); render();
+    toast(`${+d.d > 0 ? '+1' : '−1'} · ${it.name} · quedan ${it.stock}${lvl(it) === 'r' && before !== 'r' ? ' · ¡bajo mínimos!' : ''}`, true);
+  },
+  mv: d => mvSheet(d.t, d.id),
+  order: d => orderSheet(d.id),
+  orderAll: () => {
+    const L = S.items.filter(i => lvl(i) === 'r' && !pend(i.id)).map(i => [i.id, Math.max(i.opt - i.stock, 1)]);
+    confirmBox(`Se anotarán ${L.length} pedidos con la cantidad sugerida.`, 'Anotar pedidos', () => orderMany(L));
+  },
+  planOrder: () => {
+    const need = {};
+    S.kits.forEach(k => { const n = S.plan[k.id] || 0; k.L.forEach(L => { const o = L.o[L.d || 0]; if(L.q && n && item(o)) need[o] = (need[o] || 0) + L.q*n; }); });
+    const L = Object.entries(need).filter(([id,q]) => { const it = item(id); return it.stock - q < it.min && !pend(id); }).map(([id,q]) => { const it = item(id); return [id, Math.max(q + it.min - it.stock, it.opt - it.stock, 1)]; });
+    confirmBox(`Se anotarán ${L.length} pedidos para cubrir la previsión y dejar el stock en el mínimo.`, 'Anotar pedidos', () => orderMany(L));
+  },
+  recv: d => mvSheet('entrada', d.id),
+  kit: d => kitSheet(d.id),
+  box: d => boxSheet(d.id),
+  boxForm: () => boxForm(),
+  eq: d => eqSheet(d.id),
+  eqForm: () => eqForm(),
+  eqUse: d => { const e = equip(d.id); snap(); e.uses = (e.uses || 0) + 1; e.last = now(); save(); closeSheet(); render(); toast(`${e.name}: ${e.uses} usos`, true); },
+  inc: d => incSheet(d.tt || 'item', d.ti || ''),
+  itemForm: d => itemForm(d.id),
+  userForm: () => userForm(),
+  setUser: d => { S.me = d.id; save(); render(); paintTop(); toast('Ahora usas la demo como ' + me().name); },
+  stp: (d, el) => {
+    const i = el.parentElement.querySelector('input');
+    i.value = Math.max(0, (parseInt(i.value, 10) || 0) + +d.d);
+    i.dispatchEvent(new Event('input', {bubbles:true}));
+  },
+  undo: () => { if(!UNDO) return; S = JSON.parse(UNDO); UNDO = null; save(); render(); $('#toast').hidden = true; toast('Deshecho'); },
+  rp: d => { rp = +d.d; render(); },
+  copyRelevo: async () => {
+    const t = relevoText();
+    try { await navigator.clipboard.writeText(t); toast('Resumen copiado: pégalo en WhatsApp o en un correo'); }
+    catch(e){ $('#relevoTxt').innerHTML = `<p class="mut small">Selecciona y copia el texto:</p><textarea readonly rows="10" style="width:100%;font-size:13px">${esc(t)}</textarea>`; }
+  },
+  expMoves: () => {
+    const rows = [['Fecha','Tipo','Artículo','Código SERGAS','Cantidad','Procedimiento','Usuario','Nota']].concat(S.moves.slice().reverse().map(m => [fdt(m.ts), MV[m.t] || m.t, nameOf(m.i), item(m.i)?.sergas || '', m.q, m.k, short(m.u), m.n]));
+    const t = csv(rows); saveFile(`movimientos-${ymd(new Date())}.csv`, new Blob([t], {type:'text/csv;charset=utf-8'}), 'expOut', t);
+  },
+  expInc: () => {
+    const rows = [['Fecha','Qué','Tipo de fallo','Cuándo','Consecuencia','Lote / serie','Proveedor','AEMPS','Usuario','Descripción']].concat(S.incs.slice().sort((a,b) => b.ts - a.ts).map(x => [fdate(x.ts), targetName(x), x.kind, x.mom, x.cons, x.lot, x.prov ? 'Sí' : 'No', x.aemps ? 'Sí' : 'No', short(x.u), x.n]));
+    const t = csv(rows); saveFile(`fallos-${ymd(new Date())}.csv`, new Blob([t], {type:'text/csv;charset=utf-8'}), 'expOut', t);
+  },
+  expInv: async () => {
+    const rows = [TPL_HEAD.concat(['Semáforo','Último movimiento'])].concat(S.items.map(i => [i.name, i.sergas, i.ref, i.prov, i.cats.map(c => catOf(c).n).join(', '), i.loc, i.stock, i.min, i.opt, i.owner === 'deposito' ? 'Depósito' : 'Propio', i.lots.map(l => l.l).join(', '), i.lots.map(l => l.e ? fdate(parseYmd(l.e)) : '').join(', '), LVL[lvl(i)], fdate(i.lastMove)]));
+    try {
+      const X = await needXLSX(); const wb = X.utils.book_new();
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(rows), 'Inventario');
+      saveFile(`inventario-${ymd(new Date())}.xlsx`, new Blob([X.write(wb, {bookType:'xlsx', type:'array'})], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), 'expOut', csv(rows));
+    } catch(e){ const t = csv(rows); saveFile(`inventario-${ymd(new Date())}.csv`, new Blob([t], {type:'text/csv;charset=utf-8'}), 'expOut', t); }
+  },
+  tpl: async () => {
+    const rows = [TPL_HEAD, ['Vaina de acceso ureteral 10/12 Fr · 36 cm','410200','REF-1000','Proveedor A','Litiasis','Armario L · balda 1',7,4,10,'Propio','',''], ['Malla de incontinencia transobturadora (TOT)','411421','REF-1416','Proveedor B','Suelo pélvico','Armario S · balda 2',3,2,4,'Depósito','MT2402','31/12/2027']];
+    try {
+      const X = await needXLSX(); const wb = X.utils.book_new();
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(rows), 'Material');
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['Categorías válidas']].concat(CATS.map(c => [c.n]))), 'Categorías');
+      saveFile('plantilla-carga-urostock.xlsx', new Blob([X.write(wb, {bookType:'xlsx', type:'array'})], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), 'tplOut', csv(rows));
+    } catch(e){ const t = csv(rows); saveFile('plantilla-carga-urostock.csv', new Blob([t], {type:'text/csv;charset=utf-8'}), 'tplOut', t); }
+  },
+  imode: d => { IMP = {mode:d.m}; render(); },
+  doImport: () => doImport(),
+  backup: () => { const t = JSON.stringify(S); saveFile(`urostock-copia-${ymd(new Date())}.json`, new Blob([t], {type:'application/json'}), 'bkOut', t); },
+  reset: () => confirmBox('Se borrarán todos los cambios y se cargarán de nuevo los datos de ejemplo.', 'Reiniciar', () => { S = seed(); UNDO = null; save(); filt = {cat:'all', q:'', lv:''}; go('#inicio'); toast('Datos de ejemplo cargados'); })
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const f = ACT[el.dataset.act];
+  if(!f) return;
+  e.preventDefault();
+  f(el.dataset, el, e);
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t.id === 'q'){ filt.q = t.value; $('#mlist').innerHTML = matList(); }
+  if(t.dataset && t.dataset.pl){ S.plan[t.dataset.pl] = Math.max(0, parseInt(t.value, 10) || 0); save(); $('#pres').innerHTML = planHTML(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.id === 'xf' && t.files[0]) readFile(t.files[0]);
+  if(t.id === 'xsheet') useSheet(t.value);
+  if(t.dataset && t.dataset.f){ IMP.map = readMap(); $('#imap').innerHTML = mapHTML(); }
+  if(t.id === 'rf' && t.files[0]){
+    t.files[0].text().then(txt => {
+      const d = JSON.parse(txt);
+      if(!d || !Array.isArray(d.items)) throw new Error();
+      confirmBox(`Se sustituirán los datos actuales por la copia (${d.items.length} artículos, último cambio ${fdt(d.changed)}).`, 'Restaurar', () => { S = d; save(); go('#inicio'); toast('Copia restaurada'); });
+    }).catch(() => toast('El archivo no es una copia válida'));
+  }
+});
+$('#ov').addEventListener('click', e => { if(e.target.id === 'ov') closeSheet(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#ov').hidden) closeSheet(); });
+
+/* ================== Navegación ================== */
+const TABS = ['inicio','material','registrar','pedidos','mas'];
+function render(){
+  $('#view').innerHTML = VIEWS[cur]();
+  $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === (TABS.includes(cur) ? cur : 'mas')));
+}
+function route(){
+  const h = (location.hash || '#inicio').slice(1);
+  cur = VIEWS[h] ? h : 'inicio';
+  closeSheet();
+  render();
+  window.scrollTo(0, 0);
+}
+function paintTop(){
+  const off = !navigator.onLine;
+  $('#syncT').textContent = off ? 'Sin conexión · guardado aquí' : 'Guardado ' + ago(S.changed);
+  $('#syncDot').className = 'd ' + (off ? 'a' : 'g');
+  const n = me().name.split(' · ')[0];
+  $('#meBtn').textContent = n.slice(0, 2).toUpperCase();
+  $('#meBtn').title = me().name;
+}
+
+S = load();
+if(!S || !Array.isArray(S.items)){ S = seed(); save(); }
+window.addEventListener('hashchange', route);
+window.addEventListener('online', paintTop);
+window.addEventListener('offline', paintTop);
+setInterval(paintTop, 30000);
+route();
+paintTop();
+if('serviceWorker' in navigator && !window.claude && location.protocol === 'https:'){
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){}
+}
+}
+</script>
+</body>
+</html>
