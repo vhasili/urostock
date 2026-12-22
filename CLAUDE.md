@@ -1,57 +1,65 @@
-# UroStock: control del material de Urología del bloque quirúrgico (HULA)
+# UroStock: material del bloque quirúrgico (HULA). Empieza por Urología y admite más especialidades
 
 ## Qué es
-Una PWA para que la supervisión y un grupo reducido de enfermeras con experiencia controlen en tiempo real el material de urología del quirófano. Cubre endourología (litiasis), RTU, enucleación, laparoscopia, suelo pélvico, CMA y andrología. Se suma a los circuitos oficiales de pedidos del SERGAS, sin sustituirlos. Hoy el control se lleva en libretas, y cuando falta la persona encargada nadie sabe qué hay.
+UroStock es una PWA de código abierto para controlar el material de urología del quirófano: endourología/litiasis, percutánea, RTU, enucleación, laparoscopia, suelo pélvico, CMA y andrología. También lleva las cajas de instrumental, los equipos, los pedidos y los desperfectos.
 
-**No hay datos de pacientes en ningún punto.** Ningún campo debe pedirlos. El texto libre de las incidencias ya bloquea los patrones típicos (NHC, números de 6 cifras o más).
+No sustituye ningún circuito oficial del SERGAS: se añade a ellos. Hoy el control se hace con libretas y falla cuando falta la persona encargada.
 
-## Estado actual (demo)
-- `index.html`: aplicación completa en un solo archivo, sin build. JavaScript plano, sin framework. Los datos de ejemplo se generan en `seed()`.
-- Persistencia: `localStorage` (clave `urostock-demo-v1`). Toda la lectura y escritura pasa por `S` (estado), `save()` y `move()`.
-- `manifest.json`, `sw.js` e iconos: instalable como PWA desde GitHub Pages. El service worker cachea la app para abrirla sin conexión.
-- Excel: SheetJS 0.18.5 desde cdnjs, cargado bajo demanda (`needXLSX()`). Importa catálogo y stock, y también pedidos, con emparejamiento automático de columnas por nombre (`FIELDS`, `guessMap`).
+**Sin datos de pacientes en ningún punto.** Los campos de texto bloquean NHC, DNI y números de 6 cifras o más (`PATIENT_RX` en `sheets.js`).
 
-### Funciones que ya existen
-- Semáforo por artículo: rojo si stock < mínimo; ámbar si está cerca del mínimo; verde en el resto. Función `lvl()`.
-- Kits por procedimiento: se registra el consumo de un procedimiento entero y se corrige solo lo que cambió. Los equipos inventariables suman usos.
-- Pedidos: sugeridos, en curso y recibidos, con el plazo medio de entrega calculado.
-- Cajas de instrumental: estado y "lo definitorio" de cada caja.
-- Equipos con número de serie: estado, usos y días en reparación.
-- Lotes y caducidad con FEFO (sale primero lo que caduca antes). Avisos de caducidad a 60 días.
-- Aviso de "sin movimiento en 90 días → revisar caducidad".
-- Previsión: procedimientos programados → material necesario frente al stock → pedidos.
-- Pantalla de relevo, con texto copiable para WhatsApp.
-- Fallos y roturas: lista cerrada de tipos, lote o serie, comunicación al proveedor y a la AEMPS.
-- Informes y exportación a CSV y Excel. Plantilla de carga inicial.
-- Roles: `sup` (supervisión), `enf` (enfermería), `lec` (solo lectura). Función `can()`.
-- Deshacer la última acción (`snap()` / `ACT.undo`).
+## Niveles de acceso
+Hay tres contraseñas, una por nivel. Las comprueba el servidor. Además, cada persona escribe su nombre, que queda registrado en todo lo que hace (`who()`).
 
-## Siguiente paso: versión real con servidor compartido
-Objetivo: que todos los usuarios vean los mismos datos al momento, con coste cero.
+| Nivel | Código | Puede |
+|---|---|---|
+| 1 · Quirófano | `qx` | Solo registrar procedimientos. Entra por QR (`#quirofano`). No ve existencias ni pedidos. |
+| 2 · Almacén | `alm` | Recuento semanal (a ciegas), entradas, cajas e instrumental, equipos, desperfectos con fotos y llegada de pedidos. |
+| 3 · Supervisión y jefatura | `adm` | Todo: pedidos, previsión, informes, kits por urólogo, catálogo, importación y configuración. |
 
-1. **Backend: Supabase**, plan gratuito, región UE (Frankfurt).
-   - Tablas: `items`, `lots`, `equipment`, `boxes`, `kits` (líneas en jsonb), `movements` (solo inserción, nunca se edita ni se borra), `orders`, `incidents`, `profiles` (`id`, `nombre`, `rol`).
-   - El stock se deriva de `movements`, o se mantiene en `items.stock` con un trigger que lo actualiza en cada movimiento. Recomendado: el trigger más una vista de verificación.
-   - RLS por rol:
-     - `lec`: solo `select`.
-     - `enf`: `insert` en `movements`, `incidents`, y `update` del estado de `boxes` y `equipment`.
-     - `sup`: todo.
-   - Autenticación: correo con enlace mágico, o usuario y PIN mediante una edge function. Las altas las da supervisión.
-   - Realtime activado en `items`, `orders`, `boxes` y `equipment`.
-2. **Offline-first**:
-   - Guardar una copia local en IndexedDB.
-   - Mantener una cola de movimientos pendientes con un `id` generado en el cliente, para que reenviar no duplique nada.
-   - Sincronizar al recuperar la conexión.
-   - Mostrar siempre arriba "Sincronizado hace X" o "Sin conexión · N cambios pendientes".
-   - Conflictos: los movimientos son aditivos, así que no hay conflicto. En los recuentos (`ajuste`) gana el más reciente y queda registrado.
-3. **Evitar la pausa del plan gratuito**: una GitHub Action semanal que haga una consulta. Y otra que exporte una copia de seguridad a CSV, porque el plan gratuito no incluye backups.
-4. **Mantener** la interfaz y la lógica actuales. Sustituir solo la capa de datos: `load`, `save`, `move` y las mutaciones de `ACT` pasan a una capa `db.js`.
-5. Más adelante:
-   - Escaneo de códigos GS1 DataMatrix y UDI con la cámara (librería zxing-js). El código trae referencia, lote y caducidad.
-   - Notificaciones de bajo mínimos a supervisión, por Web Push o por un bot de Telegram.
+- **En la app**, los permisos se aplican con `can()`, `TABS` y `VIEW_OK` en `core.js`.
+- **En el servidor**, las reglas RLS de `servidor/supabase.sql` deciden qué puede leer y escribir cada nivel. Esa es la seguridad real.
+
+## Especialidades
+- `S.esps` (`id`, `n`, `inc` = tipos de desperfecto) y `S.cats` (`id`, `n`, `c`, `esp`, `otr`) son documentos `one` (solo supervisión los escribe). `migrate()` en `core.js` crea Urología con `CATS` si faltan (datos y copias anteriores).
+- La especialidad en uso es del dispositivo: `DEV.esp`, leída con `espId()`. No se sincroniza. El QR de quirófano lleva `#quirofano/<especialidad>` cuando hay más de una.
+- Artículos, equipos y kits pertenecen a las especialidades de sus categorías (`inEsp()`). Un artículo con categorías de dos especialidades es **compartido**: un único stock.
+- Cajas, cirujanos, registros, desperfectos y recuentos llevan `e`. Si falta, son de la primera especialidad (`eOf()`). Los movimientos no llevan `e`: se atribuyen por su registro (`regEsp()`) o, si no tienen, por el artículo.
+- Las pantallas usan los filtros `IT() EQ() BX() ORD() REGS() MOV() DEFS() CNTS()`, y `activeKits()`/`activeSurgeons()` ya filtran por especialidad. `S.*` directo solo para buscar por id, escribir o recorrer todo.
+- Las contraseñas de los tres niveles valen para todas las especialidades. Para separar permisos por especialidad haría falta un usuario de Supabase por nivel y especialidad, y RLS que mire `e`/categorías.
+- En Urología los textos dicen «urólogo»; en las demás, «cirujano» (`SGW()`).
+
+## Estructura
+- `index.html`: interfaz y estilos.
+- `js/config.js`: URL y clave anon de Supabase. Vacío = modo demo, con contraseñas 1111/2222/3333.
+- `js/data.js`: catálogo inicial con los **códigos SERGAS transcritos del libro de Urología**. Los artículos con `note` tienen dudas de transcripción que hay que confirmar. También están aquí los equipos, las cajas con sus instrumentos, los urólogos, los kits y el generador de datos de ejemplo.
+- `js/core.js`: estado, existencias calculadas, alertas, fotos y sincronización con Supabase (cola de envío sin conexión y tiempo real).
+- `js/views.js`: pantallas.
+- `js/sheets.js`: ventanas y formularios.
+- `js/main.js`: acciones, navegación, inicio de sesión, importación y exportación (Excel/CSV), QR.
+- `servidor/`: `supabase.sql` e `INSTRUCCIONES.md`, con los pasos para conectar el servidor.
+
+## Decisiones de diseño
+- **Las existencias se calculan, no se guardan.** El stock es el último recuento (`ajuste`, con valor absoluto `v`) más los movimientos posteriores. Así, dos dispositivos registrando a la vez no se pisan. La tabla `moves` es solo de inserción.
+- **Deshacer** no borra nada: crea movimientos de anulación y marca el registro con `del`.
+- **Datos en el servidor:**
+  - Tabla `docs`: un registro por artículo, caja, kit, pedido, etc., con clave `(kind, id)`.
+  - Tabla `moves`: los movimientos.
+  - Almacenamiento `fotos`: las fotos de desperfectos, comprimidas a JPEG de unos 1000 px.
+- **Sincronización:** `queueChanges()` compara cada documento con la última versión enviada (`LAST`) y encola los cambios. `flush()` los sube cuando hay conexión. Si el servidor rechaza un documento por permisos (código 42501), se descarta sin bloquear la cola.
+- **Kits:** cada procedimiento tiene una versión estándar y versiones por urólogo (`sg`). Cada línea guarda la etiqueta, las opciones (la primera es la habitual), la cantidad por defecto `q` y el máximo habitual `mx`. Si se registra algo por encima de `mx`, o material que no está en el kit, se pide confirmación y queda marcado como fuera de lo habitual.
+- **Usos:** los de cajas e instrumentos salen de los registros que indican la caja usada, más unos usos previos estimados (`u0`) desde la fecha de alta. Los de equipos salen de las líneas de los registros, más los usos previos.
+- **Pedidos:** se guarda la fecha de petición y la de llegada. Se avisa cuando un pedido supera `cfg.late` días, y hay estadística de plazos por distribuidor.
+- **Recuento semanal:** se avisa cuando pasan más de `cfg.count` días. Las diferencias del recuento quedan registradas en `counts`.
+
+## Pendiente o ideas
+- Confirmar con el libro los 13 códigos marcados con `note`.
+- Cargar el catálogo real de laparoscopia, mallas, CMA y andrología, que hoy no tienen código.
+- Escanear códigos GS1 DataMatrix/UDI con la cámara (zxing-js) para rellenar referencia, lote y caducidad.
+- Notificaciones push a supervisión para bajo mínimos y pedidos retrasados.
+- Copia de seguridad automática semanal mediante una GitHub Action, porque el plan gratuito de Supabase no la incluye.
 
 ## Convenciones
-- Interfaz en español, pensada para el móvil: botones de 44 px como mínimo y sin ningún texto por debajo de 13 px.
-- Sin framework ni paso de build, salvo que haga falta de verdad.
-- Los valores que vienen de datos se escapan con `esc()` antes de insertarlos en HTML.
-- Los códigos SERGAS de la demo son inventados.
+- Interfaz en español y pensada para el móvil: botones de 44 px como mínimo y ningún texto por debajo de 13 px.
+- JavaScript plano, sin build, en scripts clásicos que comparten el ámbito global.
+- Escapar con `esc()` todo valor que venga de datos.
+- La sociedad científica se llama **SGU** (Sociedad Gallega de Urología).
